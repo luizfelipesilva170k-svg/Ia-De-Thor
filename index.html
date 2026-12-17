@@ -2,86 +2,169 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>THOR AI - SA-MP</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>THOR AI | SA-MP</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#080d09;color:white;font-family:Arial}
-header{padding:22px;background:#111b13;border-bottom:2px solid #39e65b}
-h1,h2{color:#39e65b}
-main{max-width:750px;margin:auto;padding:18px}
-.card{background:#121b14;border:1px solid #29432e;border-radius:12px;padding:18px;margin-bottom:18px}
-#chat{height:55vh;overflow:auto;background:#080e09;padding:12px;border-radius:10px}
-.msg{padding:12px;margin:10px 0;border-radius:8px;white-space:pre-wrap}
+body{margin:0;background:#080d09;color:#fff;font-family:Arial}
+header{height:65px;background:#101a12;border-bottom:1px solid #36ed5b;display:flex;align-items:center;justify-content:space-between;padding:0 17px}
+.logo{color:#40f26a;font-size:22px;font-weight:bold}
+.menu{background:none;color:#40f26a;font-size:25px;border:0}
+.layout{display:flex;min-height:calc(100vh - 65px)}
+aside{width:220px;background:#101710;padding:15px;border-right:1px solid #243c29}
+aside button{display:block;width:100%;text-align:left;background:#19251b;color:white;border:0;padding:14px;margin:7px 0;border-radius:7px}
+aside button:hover{background:#285c32}
+main{flex:1;padding:20px;max-width:1000px;margin:auto}
+h2{color:#40ed62}
+.card{background:#111b13;border:1px solid #29432e;border-radius:12px;padding:17px;margin-bottom:17px}
+.hero{background:linear-gradient(120deg,#122b18,#101310);padding:25px;border-radius:12px;border:1px solid #327a40}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.item{background:#19251b;padding:16px;border-radius:9px;border:1px solid #2b4931}
+.item b{color:#40ed62}
+#chat{height:320px;overflow:auto;background:#080e09;padding:10px;border-radius:8px}
+.msg{padding:12px;margin:9px 0;border-radius:8px;white-space:pre-wrap}
 .user{background:#194426}
 .bot{background:#263229}
-.controls{display:flex;gap:8px;margin-top:12px}
-input{flex:1;min-width:0;padding:13px;background:#101810;color:white;border:1px solid #39e65b;border-radius:8px}
-button{background:#39e65b;border:0;border-radius:8px;padding:12px;font-weight:bold}
-small{color:#aaa}
+.controls{display:flex;gap:8px;margin-top:10px}
+input{flex:1;min-width:0;background:#080e09;color:white;border:1px solid #40ed62;padding:13px;border-radius:8px}
+button.send{background:#40ed62;color:#071008;border:0;padding:12px;border-radius:8px;font-weight:bold}
+.page{display:none}
+.page.active{display:block}
+footer{text-align:center;color:#777;padding:20px}
+@media(max-width:650px){
+.layout{display:block}
+aside{width:100%;display:flex;overflow-x:auto;border-right:0;border-bottom:1px solid #29432e}
+aside button{min-width:125px;text-align:center;font-size:12px}
+.grid{grid-template-columns:1fr}
+main{padding:13px}
+}
 </style>
 </head>
 <body>
 <header>
-<h1>THOR AI</h1>
-<small>SAN ANDREAS MULTIPLAYER • COMMUNITY AI</small>
+<div class="logo">THOR AI</div>
+<button class="menu" onclick="mostrar('inicio')">⌂</button>
 </header>
+
+<div class="layout">
+<aside>
+<button onclick="mostrar('inicio')">⌂ Início</button>
+<button onclick="mostrar('chatpage')">◈ THOR AI</button>
+<button onclick="mostrar('servidores')">▣ Servidores</button>
+<button onclick="mostrar('scripts')">⌘ Scripts Pawn</button>
+<button onclick="mostrar('tutoriais')">▤ Tutoriais</button>
+<button onclick="mostrar('perfil')">⚙ Configurações</button>
+</aside>
+
 <main>
-<div class="card">
-<h2>Bem-vindo a San Andreas</h2>
-<p>Assistente especializado em SA-MP.</p>
-<small>Modo local • Sem chave de API</small>
+<section id="inicio" class="page active">
+<div class="hero">
+<h1>WELCOME TO SAN ANDREAS</h1>
+<p>Sua central de inteligência para SA-MP.</p>
+<button class="send" onclick="mostrar('chatpage')">ABRIR THOR AI</button>
 </div>
+<h2>Painel principal</h2>
+<div class="grid">
+<div class="item"><b>THOR AI</b><p>Assistente SA-MP</p></div>
+<div class="item"><b>SERVIDORES</b><p>Central multiplayer</p></div>
+<div class="item"><b>PAWN</b><p>Central de scripts</p></div>
+<div class="item"><b>TUTORIAIS</b><p>Aprenda SA-MP</p></div>
+</div>
+</section>
+
+<section id="chatpage" class="page">
 <div class="card">
 <h2>THOR AI CHAT</h2>
+<p>Assistente especializado em SA-MP.</p>
 <div id="chat">
 <div class="msg bot">Olá! Sou THOR AI. Pergunte sobre SA-MP!</div>
 </div>
 <div class="controls">
-<input id="pergunta" placeholder="Pergunte sobre SA-MP...">
-<button onclick="enviar()">ENVIAR</button>
+<input id="pergunta" placeholder="Digite sua pergunta...">
+<button class="send" onclick="enviar()">ENVIAR</button>
 </div>
 </div>
+</section>
+
+<section id="servidores" class="page">
+<div class="card">
+<h2>Central de servidores</h2>
+<p>Informações sobre servidores SA-MP.</p>
+<div class="item">SA-MP: multiplayer de GTA San Andreas.</div>
+<div class="item">Open.MP: plataforma multiplayer compatível com SA-MP.</div>
+</div>
+</section>
+
+<section id="scripts" class="page">
+<div class="card">
+<h2>Central Pawn</h2>
+<p>Aprenda a linguagem Pawn utilizada em servidores SA-MP.</p>
+<pre class="item">#include &lt;a_samp&gt;
+
+public OnGameModeInit()
+{
+    print("THOR AI");
+    return 1;
+}</pre>
+</div>
+</section>
+
+<section id="tutoriais" class="page">
+<div class="card">
+<h2>Tutoriais</h2>
+<div class="item">01 - Introdução ao SA-MP</div>
+<div class="item">02 - Introdução ao Pawn</div>
+<div class="item">03 - Como instalar mods</div>
+<div class="item">04 - Como configurar GTA</div>
+<div class="item">05 - Como criar um servidor</div>
+</div>
+</section>
+
+<section id="perfil" class="page">
+<div class="card">
+<h2>Configurações</h2>
+<p>THOR AI • Versão 2.0</p>
+<p>Interface adaptada para celular.</p>
+<p>Modo escuro ativado.</p>
+</div>
+</section>
 </main>
+</div>
+<footer>THOR AI © 2026 • SAN ANDREAS</footer>
+
 <script>
-const respostas = [
-[/o que é samp|o que é sa-mp/i,
-"SA-MP é uma modificação multiplayer de GTA San Andreas que permite jogar online em servidores."],
-[/server|servidor/i,
-"Um servidor SA-MP é um ambiente multiplayer onde jogadores entram para jogar juntos."],
-[/pawn|script/i,
-"Pawn é uma linguagem usada para criar scripts e sistemas para servidores SA-MP."],
-[/comando/i,
-"Os comandos variam de servidor para servidor. Geralmente são usados com /."],
-[/mod|modifica/i,
-"Mods alteram elementos do GTA San Andreas, como gráficos, veículos e personagens."],
-[/erro|crash|trav/i,
-"Para investigar um erro, informe a mensagem exibida, seu sistema e quando acontece."]
+function mostrar(id){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+}
+const respostas=[
+[/o que é samp|sa-mp/i,"SA-MP é uma modificação multiplayer de GTA San Andreas que permite jogar online."],
+[/pawn/i,"Pawn é uma linguagem utilizada para programar gamemodes, plugins e sistemas SA-MP."],
+[/servidor/i,"Um servidor SA-MP permite que jogadores entrem no mesmo mundo multiplayer."],
+[/mod/i,"Mods modificam elementos do GTA San Andreas, como veículos, mapas e gráficos."],
+[/gamemode/i,"Gamemode é o modo de jogo principal de um servidor SA-MP."],
+[/comando/i,"Os comandos são utilizados para executar ações dentro dos servidores. Muitos começam com /."],
+[/mta/i,"MTA é outra plataforma multiplayer para GTA San Andreas, com recursos próprios."]
 ];
-
 function enviar(){
- const campo=document.getElementById("pergunta");
- const chat=document.getElementById("chat");
- const p=campo.value.trim();
+ let campo=document.getElementById('pergunta');
+ let chat=document.getElementById('chat');
+ let p=campo.value.trim();
  if(!p)return;
-
- const u=document.createElement("div");
- u.className="msg user";
+ let u=document.createElement('div');
+ u.className='msg user';
  u.textContent=p;
  chat.appendChild(u);
-
- const b=document.createElement("div");
- b.className="msg bot";
- const resposta=respostas.find(x=>x[0].test(p));
- b.textContent=resposta ? resposta[1] :
- "Ainda estou aprendendo sobre esse assunto. Tente perguntar sobre SA-MP, Pawn, servidores, comandos ou mods.";
+ let b=document.createElement('div');
+ b.className='msg bot';
+ let r=respostas.find(x=>x[0].test(p));
+ b.textContent=r?r[1]:"Ainda não tenho uma resposta cadastrada para isso. Experimente perguntar sobre SA-MP, Pawn, servidores, mods ou MTA.";
  chat.appendChild(b);
-
- campo.value="";
+ campo.value='';
  chat.scrollTop=chat.scrollHeight;
 }
-document.getElementById("pergunta").addEventListener("keydown",e=>{
- if(e.key==="Enter")enviar();
+document.getElementById('pergunta').addEventListener('keydown',e=>{
+ if(e.key==='Enter')enviar();
 });
 </script>
 </body>
