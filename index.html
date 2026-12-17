@@ -2,109 +2,87 @@
 <html lang="pt-BR">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>IA PARA SA-MP</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>THOR AI - SA-MP</title>
 <style>
 *{box-sizing:border-box}
-body{
- margin:0;
- background:#080d09;
- color:white;
- font-family:Arial,sans-serif;
-}
-header{
- background:#101a12;
- padding:20px;
- border-bottom:2px solid #36e65b;
-}
-header h1{color:#39ed61;margin:0}
-header p{color:#aaa;font-size:12px}
-main{max-width:750px;margin:auto;padding:20px}
-.card{
- background:#111a13;
- border:1px solid #263c2b;
- border-radius:12px;
- padding:18px;
- margin-top:20px;
-}
-h2{color:#42ec65}
-#chat{
- height:330px;
- overflow-y:auto;
- background:#080e09;
- border-radius:8px;
- padding:12px;
-}
-.msg{padding:10px;margin:8px 0;border-radius:8px}
-.user{background:#193b22}
-.bot{background:#202a22}
+body{margin:0;background:#080d09;color:white;font-family:Arial}
+header{padding:22px;background:#111b13;border-bottom:2px solid #39e65b}
+h1,h2{color:#39e65b}
+main{max-width:750px;margin:auto;padding:18px}
+.card{background:#121b14;border:1px solid #29432e;border-radius:12px;padding:18px;margin-bottom:18px}
+#chat{height:55vh;overflow:auto;background:#080e09;padding:12px;border-radius:10px}
+.msg{padding:12px;margin:10px 0;border-radius:8px;white-space:pre-wrap}
+.user{background:#194426}
+.bot{background:#263229}
 .controls{display:flex;gap:8px;margin-top:12px}
-input{
- flex:1;min-width:0;
- background:#080e09;
- border:1px solid #38523c;
- padding:13px;color:white;
- border-radius:8px;
-}
-button{
- background:#32d653;
- color:#071008;
- border:0;
- padding:12px 16px;
- border-radius:8px;
- font-weight:bold;
-}
-footer{text-align:center;color:#777;padding:30px}
+input{flex:1;min-width:0;padding:13px;background:#101810;color:white;border:1px solid #39e65b;border-radius:8px}
+button{background:#39e65b;border:0;border-radius:8px;padding:12px;font-weight:bold}
+small{color:#aaa}
 </style>
 </head>
 <body>
-
 <header>
-<h1>IA PARA SA-MP</h1>
-<p>LOS SANTOS • SAN ANDREAS MULTIPLAYER</p>
+<h1>THOR AI</h1>
+<small>SAN ANDREAS MULTIPLAYER • COMMUNITY AI</small>
 </header>
-
 <main>
 <div class="card">
-<h2>Bem-vindo ao servidor!</h2>
-<p>Sua inteligência artificial especializada em SA-MP.</p>
-<p>Peça ajuda com scripts, comandos, mods e erros.</p>
+<h2>Bem-vindo a San Andreas</h2>
+<p>Assistente especializado em SA-MP.</p>
+<small>Modo local • Sem chave de API</small>
 </div>
-
 <div class="card">
 <h2>THOR AI CHAT</h2>
 <div id="chat">
-<div class="msg bot">
-Olá! Sou a THOR AI. Como posso ajudar no SA-MP?
+<div class="msg bot">Olá! Sou THOR AI. Pergunte sobre SA-MP!</div>
 </div>
-</div>
-
 <div class="controls">
 <input id="pergunta" placeholder="Pergunte sobre SA-MP...">
 <button onclick="enviar()">ENVIAR</button>
 </div>
 </div>
 </main>
-
-<footer>
-THOR AI © 2026 • SAN ANDREAS
-</footer>
-
 <script>
+const respostas = [
+[/o que é samp|o que é sa-mp/i,
+"SA-MP é uma modificação multiplayer de GTA San Andreas que permite jogar online em servidores."],
+[/server|servidor/i,
+"Um servidor SA-MP é um ambiente multiplayer onde jogadores entram para jogar juntos."],
+[/pawn|script/i,
+"Pawn é uma linguagem usada para criar scripts e sistemas para servidores SA-MP."],
+[/comando/i,
+"Os comandos variam de servidor para servidor. Geralmente são usados com /."],
+[/mod|modifica/i,
+"Mods alteram elementos do GTA San Andreas, como gráficos, veículos e personagens."],
+[/erro|crash|trav/i,
+"Para investigar um erro, informe a mensagem exibida, seu sistema e quando acontece."]
+];
+
 function enviar(){
  const campo=document.getElementById("pergunta");
  const chat=document.getElementById("chat");
- const pergunta=campo.value.trim();
- if(!pergunta)return;
+ const p=campo.value.trim();
+ if(!p)return;
 
- chat.innerHTML+=`<div class="msg user"></div>`;
- chat.lastElementChild.textContent=pergunta;
+ const u=document.createElement("div");
+ u.className="msg user";
+ u.textContent=p;
+ chat.appendChild(u);
 
- chat.innerHTML+=`<div class="msg bot">Estou aguardando a conexão com a inteligência artificial.</div>`;
+ const b=document.createElement("div");
+ b.className="msg bot";
+ const resposta=respostas.find(x=>x[0].test(p));
+ b.textContent=resposta ? resposta[1] :
+ "Ainda estou aprendendo sobre esse assunto. Tente perguntar sobre SA-MP, Pawn, servidores, comandos ou mods.";
+ chat.appendChild(b);
 
  campo.value="";
  chat.scrollTop=chat.scrollHeight;
 }
+document.getElementById("pergunta").addEventListener("keydown",e=>{
+ if(e.key==="Enter")enviar();
+});
 </script>
 </body>
 </html>
