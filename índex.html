@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>IA PARA SA-MP</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ background:#080d09;
+ color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ background:#101a12;
+ padding:20px;
+ border-bottom:2px solid #36e65b;
+}
+header h1{color:#39ed61;margin:0}
+header p{color:#aaa;font-size:12px}
+main{max-width:750px;margin:auto;padding:20px}
+.card{
+ background:#111a13;
+ border:1px solid #263c2b;
+ border-radius:12px;
+ padding:18px;
+ margin-top:20px;
+}
+h2{color:#42ec65}
+#chat{
+ height:330px;
+ overflow-y:auto;
+ background:#080e09;
+ border-radius:8px;
+ padding:12px;
+}
+.msg{padding:10px;margin:8px 0;border-radius:8px}
+.user{background:#193b22}
+.bot{background:#202a22}
+.controls{display:flex;gap:8px;margin-top:12px}
+input{
+ flex:1;min-width:0;
+ background:#080e09;
+ border:1px solid #38523c;
+ padding:13px;color:white;
+ border-radius:8px;
+}
+button{
+ background:#32d653;
+ color:#071008;
+ border:0;
+ padding:12px 16px;
+ border-radius:8px;
+ font-weight:bold;
+}
+footer{text-align:center;color:#777;padding:30px}
+</style>
+</head>
+<body>
+
+<header>
+<h1>IA PARA SA-MP</h1>
+<p>LOS SANTOS • SAN ANDREAS MULTIPLAYER</p>
+</header>
+
+<main>
+<div class="card">
+<h2>Bem-vindo ao servidor!</h2>
+<p>Sua inteligência artificial especializada em SA-MP.</p>
+<p>Peça ajuda com scripts, comandos, mods e erros.</p>
+</div>
+
+<div class="card">
+<h2>THOR AI CHAT</h2>
+<div id="chat">
+<div class="msg bot">
+Olá! Sou a THOR AI. Como posso ajudar no SA-MP?
+</div>
+</div>
+
+<div class="controls">
+<input id="pergunta" placeholder="Pergunte sobre SA-MP...">
+<button onclick="enviar()">ENVIAR</button>
+</div>
+</div>
+</main>
+
+<footer>
+THOR AI © 2026 • SAN ANDREAS
+</footer>
+
+<script>
+function enviar(){
+ const campo=document.getElementById("pergunta");
+ const chat=document.getElementById("chat");
+ const pergunta=campo.value.trim();
+ if(!pergunta)return;
+
+ chat.innerHTML+=`<div class="msg user"></div>`;
+ chat.lastElementChild.textContent=pergunta;
+
+ chat.innerHTML+=`<div class="msg bot">Estou aguardando a conexão com a inteligência artificial.</div>`;
+
+ campo.value="";
+ chat.scrollTop=chat.scrollHeight;
+}
+</script>
+</body>
+</html>
