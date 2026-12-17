@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SA-MP Hub — Servidores Online & IA Assistente</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter + Chakra Petch (visual HUD gamer) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" />
+
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            samp: {
+              bg: '#121214',
+              surface: '#1a1a1f',
+              card: '#202026',
+              border: '#2e2e36',
+              amber: '#ff9f1c',
+              amberDark: '#e0860e',
+              online: '#4ade80',
+              teal: '#2ec4b6',
+              offline: '#ef4444'
+            }
+          },
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            hud: ['"Chakra Petch"', 'sans-serif']
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    body {
+      background-color: #121214;
+      color: #f4f4f5;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(255, 159, 28, 0.08), transparent 35%),
+        radial-gradient(circle at 85% 25%, rgba(46, 196, 182, 0.06), transparent 35%);
+    }
+
+    /* Scrollbar customizada */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #121214;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2e2e36;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #ff9f1c;
+    }
+
+    /* Efeito de brilho sutil no tema Los Santos */
+    .glow-amber {
+      box-shadow: 0 0 24px rgba(255, 159, 28, 0.16);
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.4); opacity: 0.55; }
+    }
+    .dot-pulse {
+      animation: pulseDot 1.8s infinite ease-in-out;
+    }
+
+    @keyframes toastIn {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .toast-enter {
+      animation: toastIn 0.25s ease-out forwards;
+    }
+
+    /* Bloco de código dentro do chat da IA */
+    .ai-code {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      background: #0d0d10;
+      border: 1px solid #2e2e36;
+      border-radius: 0.75rem;
+      padding: 0.75rem;
+      overflow-x: auto;
+      font-size: 0.82rem;
+      line-height: 1.5;
+      color: #fde68a;
+      margin-top: 0.5rem;
+      margin-bottom: 0.5rem;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased selection:bg-samp-amber selection:text-black">
+
+  <!-- Cabeçalho / Navegação -->
+  <header class="sticky top-0 z-40 border-b border-samp-border/80 bg-samp-bg/85 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Logo -->
+      <a href="#" class="flex items-center gap-3 group">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-samp-amber to-orange-600 flex items-center justify-center text-black font-hud font-bold text-lg shadow-lg shadow-orange-500/20 group-hover:scale-105 transition">
+          SA
+        </div>
+        <div class="flex flex-col">
+          <div class="flex items-center gap-2">
+            <span class="font-hud font-bold text-xl tracking-wide text-white">SA-MP <span class="text-samp-amber">Hub</span></span>
+            <span class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-samp-card border border-samp-border text-zinc-300">
+              <i class="fa-brands fa-github mr-1 text-samp-amber"></i> GitHub Edition
+            </span>
+          </div>
+          <span class="text-[11px] text-zinc-400 -mt-1 hidden sm:block">Monitor &amp; Inteligência Artificial</span>
+        </div>
+      </a>
+
+      <!-- Links de Navegação -->
+      <nav class="flex items-center gap-1 sm:gap-2">
+        <a href="#servidores" class="px-3 py-2 rounded-lg text-sm font-medium text-zinc-300 hover:text-white hover:bg-samp-card transition">
+          <i class="fa-solid fa-server mr-1.5 text-samp-amber"></i><span class="hidden sm:inline">Servidores</span>
+        </a>
+        <a href="#ia-assistente" class="px-3 py-2 rounded-lg text-sm font-medium text-zinc-300 hover:text-white hover:bg-samp-card transition">
+          <i class="fa-solid fa-robot mr-1.5 text-samp-teal"></i><span class="hidden sm:inline">IA Assistente</span>
+        </a>
+        <a href="#sobre" class="px-3 py-2 rounded-lg text-sm font-medium text-zinc-300 hover:text-white hover:bg-samp-card transition">
+          <i class="fa-solid fa-circle-info mr-1.5 text-zinc-400"></i><span class="hidden sm:inline">Sobre</span>
+        </a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Conteúdo Principal -->
+  <main class="flex-1">
+    <!-- Hero Section -->
+    <section class="relative pt-10 pb-8 sm:pt-14 sm:pb-12 overflow-hidden">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid lg:grid-cols-12 gap-8 items-center">
+          <div class="lg:col-span-7 space-y-5">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-samp-amber/10 border border-samp-amber/30 text-samp-amber text-xs font-semibold uppercase tracking-wider">
+              <span class="w-2 h-2 rounded-full bg-samp-online dot-pulse"></span>
+              Los Santos Conectado • 100% Estático para GitHub Pages
+            </div>
+
+            <h1 class="font-hud text-3xl sm:text-5xl font-bold leading-tight text-white">
+              Servidores <span class="text-samp-amber">SA-MP</span> em Tempo Real &amp; <span class="text-samp-teal">IA Assistente</span> para Devs e Players
+            </h1>
+
+            <p class="text-zinc-400 text-base sm:text-lg max-w-2xl leading-relaxed">
+              Acompanhe quais servidores estão <strong class="text-samp-online">ONLINE</strong> ou <strong class="text-samp-offline">OFFLINE</strong>, veja a quantidade de jogadores e tire dúvidas complexas sobre Pawn, crashes, plugins e <code class="px-1.5 py-0.5 rounded bg-samp-card text-samp-amber text-sm">server.cfg</code> com nossa IA integrada.
+            </p>
+
+            <div class="flex flex-wrap items-center gap-3 pt-1">
+              <a href="#servidores" class="px-5 py-3 rounded-xl bg-samp-amber hover:bg-samp-amberDark text-black font-bold text-sm transition flex items-center gap-2 shadow-lg shadow-orange-500/20">
+                <i class="fa-solid fa-satellite-dish"></i> Ver Servidores
+              </a>
+              <a href="#ia-assistente" class="px-5 py-3 rounded-xl bg-samp-card hover:bg-samp-border border border-samp-border text-white font-semibold text-sm transition flex items-center gap-2">
+                <i class="fa-solid fa-comments text-samp-teal"></i> Perguntar à IA SA-MP
+              </a>
+            </div>
+          </div>
+
+          <!-- Resumo de Estatísticas -->
+          <div class="lg:col-span-5 grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-3.5">
+            <div class="p-4 sm:p-5 rounded-2xl bg-samp-surface border border-samp-border flex items-center justify-between glow-amber">
+              <div>
+                <p class="text-xs uppercase tracking-wider text-zinc-400 font-semibold">Servidores Monitorados</p>
+                <p id="statTotalServers" class="font-hud text-3xl font-bold text-white mt-1">0</p>
+              </div>
+              <div class="w-12 h-12 rounded-xl bg-samp-amber/15 border border-samp-amber/30 flex items-center justify-center text-samp-amber text-xl">
+                <i class="fa-solid fa-network-wired"></i>
+              </div>
+            </div>
+
+            <div class="p-4 sm:p-5 rounded-2xl bg-samp-surface border border-samp-border flex items-center justify-between">
+              <div>
+                <p class="text-xs uppercase tracking-wider text-zinc-400 font-semibold">Jogadores Online Agora</p>
+                <p id="statTotalPlayers" class="font-hud text-3xl font-bold text-samp-online mt-1">0</p>
+              </div>
+              <div class="w-12 h-12 rounded-xl bg-samp-online/10 border border-samp-online/30 flex items-center justify-center text-samp-online text-xl">
+                <i class="fa-solid fa-users"></i>
+              </div>
+            </div>
+
+            <div class="p-4 sm:p-5 rounded-2xl bg-samp-surface border border-samp-border flex items-center justify-between">
+              <div>
+                <p class="text-xs uppercase tracking-wider text-zinc-400 font-semibold">Servidores Online</p>
+                <p id="statOnlineServers" class="font-hud text-3xl font-bold text-samp-teal mt-1">0 / 0</p>
+              </div>
+              <div class="w-12 h-12 rounded-xl bg-samp-teal/10 border border-samp-teal/30 flex items-center justify-center text-samp-teal text-xl">
+                <i class="fa-solid fa-signal"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Seção: Monitor de Servidores -->
+    <section id="servidores" class="py-10 sm:py-14 border-t border-samp-border/60">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        <!-- Cabeçalho da Seção -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div>
+            <h2 class="font-hud text-2xl sm:text-3xl font-bold text-white flex items-center gap-2.5">
+              <i class="fa-solid fa-server text-samp-amber"></i>
+              Monitor de Servidores SA-MP
+            </h2>
+            <p class="text-sm text-zinc-400 mt-1">
+              Status <span class="text-samp-online font-medium">ON</span> / <span class="text-samp-offline font-medium">OFF</span>, jogadores conectados, ping e cópia rápida de IP.
+            </p>
+          </div>
+
+          <!-- Ações Principais -->
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button id="btnRefresh" class="px-4 py-2.5 rounded-xl bg-samp-card hover:bg-samp-border border border-samp-border text-sm font-medium text-white transition flex items-center gap-2">
+              <i id="refreshIcon" class="fa-solid fa-rotate text-samp-amber"></i>
+              Atualizar Status
+            </button>
+            <button id="btnOpenAddModal" class="px-4 py-2.5 rounded-xl bg-samp-amber hover:bg-samp-amberDark text-black text-sm font-bold transition flex items-center gap-2">
+              <i class="fa-solid fa-plus"></i>
+              Adicionar Servidor
+            </button>
+            <button id="btnToggleApiConfig" class="px-3.5 py-2.5 rounded-xl bg-samp-surface hover:bg-samp-card border border-samp-border text-sm font-medium text-zinc-300 transition flex items-center gap-2" title="Configurar API CORS de consulta real">
+              <i class="fa-solid fa-gear text-zinc-400"></i>
+              <span class="hidden sm:inline">API Real</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Painel Retrátil de Configuração de API Real -->
+        <div id="apiConfigPanel" class="hidden p-4 sm:p-5 rounded-2xl bg-samp-surface border border-samp-amber/40 space-y-3">
+          <div class="flex items-start justify-between gap-4">
+            <div class="space-y-1">
+              <h3 class="font-hud font-bold text-base text-white flex items-center gap-2">
+                <i class="fa-solid fa-plug text-samp-amber"></i>
+                Conectar API de Consulta SA-MP em Tempo Real (Opcional)
+              </h3>
+              <p class="text-xs text-zinc-400 leading-relaxed">
+                Por ser um site estático hospedado no GitHub Pages, os navegadores não conseguem enviar pacotes UDP diretamente para servidores SA-MP. Por padrão, exibimos <strong class="text-zinc-200">dados simulados/demo</strong>. Se você tiver um backend com CORS liberado (ex: Node.js/Python), cole o endpoint abaixo. Use <code class="text-samp-amber">{ip}</code> e <code class="text-samp-amber">{port}</code> na URL.
+              </p>
+            </div>
+            <button id="btnCloseApiConfig" class="text-zinc-400 hover:text-white p-1">
+              <i class="fa-solid fa-xmark"></i>
+            </button>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input id="queryApiInput" type="url" placeholder="https://sua-api.com/samp?ip={ip}&port={port}" class="flex-1 px-4 py-2.5 rounded-xl bg-samp-bg border border-samp-border text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-samp-amber" />
+            <button id="btnSaveApiConfig" class="px-4 py-2.5 rounded-xl bg-samp-teal hover:opacity-90 text-black font-bold text-sm transition">
+              Salvar Endpoint
+            </button>
+            <button id="btnClearApiConfig" class="px-4 py-2.5 rounded-xl bg-samp-card hover:bg-samp-border border border-samp-border text-zinc-300 text-sm transition">
+              Usar Demo
+            </button>
+          </div>
+          <p id="apiModeLabel" class="text-xs text-zinc-400">
+            Modo atual: <span class="text-samp-amber font-semibold">Simulado (Demo Local)</span>
+          </p>
+        </div>
+
+        <!-- Barra de Busca e Filtros -->
+        <div class="flex flex-col lg:flex-row gap-3 items-stretch lg:items-center justify-between bg-samp-surface p-3 rounded-2xl border border-samp-border">
+          <div class="relative flex-1 max-w-md">
+            <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-zinc-500 text-sm"></i>
+            <input id="searchInput" type="text" placeholder="Buscar por nome, IP ou modo..." class="w-full pl-10 pr-4 py-2 rounded-xl bg-samp-bg border border-samp-border text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-samp-amber transition" />
+          </div>
+
+          <div id="filterButtons" class="flex flex-wrap items-center gap-1.5">
+            <button data-filter="all" class="filter-btn active px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-samp-amber text-black">Todos</button>
+            <button data-filter="online" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-samp-card text-zinc-300 hover:bg-samp-border">
+              <span class="inline-block w-1.5 h-1.5 rounded-full bg-samp-online mr-1"></span>Online
+            </button>
+            <button data-filter="offline" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-samp-card text-zinc-300 hover:bg-samp-border">
+              <span class="inline-block w-1.5 h-1.5 rounded-full bg-samp-offline mr-1"></span>Offline
+            </button>
+            <button data-filter="RP" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-samp-card text-zinc-300 hover:bg-samp-border">RP / RPG</button>
+            <button data-filter="DM" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-samp-card text-zinc-300 hover:bg-samp-border">Mata-Mata / DM</button>
+            <button data-filter="Drift" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-samp-card text-zinc-300 hover:bg-samp-border">Drift / Freeroam</button>
+          </div>
+        </div>
+
+        <!-- Grade de Servidores -->
+        <div id="serversGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+          <!-- Cards renderizados via JS -->
+        </div>
+
+        <!-- Estado vazio -->
+        <div id="emptyServers" class="hidden text-center py-12 px-4 rounded-2xl bg-samp-surface border border-samp-border border-dashed">
+          <i class="fa-solid fa-satellite text-3xl text-zinc-600 mb-3"></i>
+          <p class="text-zinc-300 font-medium">Nenhum servidor encontrado com esse filtro.</p>
+          <p class="text-xs text-zinc-500 mt-1">Tente limpar a busca ou adicionar um novo servidor.</p>
+        </div>
+
+        <!-- Aviso discreto sobre GitHub Pages -->
+        <div class="flex items-center gap-2.5 text-xs text-zinc-400 bg-samp-surface/70 border border-samp-border/70 rounded-xl px-4 py-3">
+          <i class="fa-solid fa-circle-info text-samp-amber shrink-0"></i>
+          <span>
+            <strong class="text-zinc-200">Nota:</strong> Sites estáticos no GitHub Pages usam dados de demonstração por padrão. Clique em <strong>"API Real"</strong> acima para conectar seu próprio endpoint CORS de consulta SA-MP quando desejar.
+          </span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Seção: IA Assistente SA-MP -->
+    <section id="ia-assistente" class="py-10 sm:py-14 border-t border-samp-border/60 bg-samp-surface/30">
+      <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+        <!-- Título + Botão API Key Gemini -->
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+          <div>
+            <h2 class="font-hud text-2xl sm:text-3xl font-bold text-white flex items-center gap-2.5">
+              <i class="fa-solid fa-robot text-samp-teal"></i>
+              IA SA-MP Assistente
+            </h2>
+            <p class="text-sm text-zinc-400 mt-1">
+              Tire dúvidas complexas sobre Pawn scripting, crashes, <code class="text-samp-amber">server.cfg</code>, plugins (Streamer, MySQL, Sscanf) e open.mp.
+            </p>
+          </div>
+
+          <button id="btnToggleGeminiKey" class="px-4 py-2 rounded-xl bg-samp-card hover:bg-samp-border border border-samp-border text-xs font-semibold text-zinc-200 transition flex items-center gap-2 self-start sm:self-auto">
+            <i class="fa-solid fa-key text-samp-amber"></i>
+            <span id="geminiBadgeText">Configurar API Key (Gemini)</span>
+          </button>
+        </div>
+
+        <!-- Painel Opcional de API Key (Gemini) -->
+        <div id="geminiConfigPanel" class="hidden p-4 rounded-2xl bg-samp-surface border border-samp-teal/40 space-y-3">
+          <div class="flex items-start justify-between gap-3">
+            <div>
+              <h3 class="font-hud font-bold text-sm text-white">Ativar Modo Gemini Live (Opcional)</h3>
+              <p class="text-xs text-zinc-400 mt-0.5">
+                A IA já funciona offline sem configuração com nossa base especializada em SA-MP. Se quiser respostas abertas geradas em tempo real pelo Google Gemini, cole sua chave abaixo. Ela fica salva <strong class="text-zinc-200">apenas no seu navegador (localStorage)</strong>.
+              </p>
+            </div>
+            <button id="btnCloseGeminiPanel" class="text-zinc-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2">
+            <input id="geminiKeyInput" type="password" placeholder="AIzaSy..." class="flex-1 px-4 py-2 rounded-xl bg-samp-bg border border-samp-border text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-samp-teal" />
+            <button id="btnSaveGeminiKey" class="px-4 py-2 rounded-xl bg-samp-teal text-black font-bold text-sm hover:opacity-90 transition">Salvar Chave</button>
+            <button id="btnRemoveGeminiKey" class="px-4 py-2 rounded-xl bg-samp-card border border-samp-border text-zinc-300 text-sm hover:bg-samp-border transition">Usar Offline</button>
+          </div>
+        </div>
+
+        <!-- Interface do Terminal / Chat -->
+        <div class="rounded-2xl bg-samp-surface border border-samp-border overflow-hidden shadow-2xl shadow-black/40 flex flex-col">
+          <!-- Barra superior estilo terminal gamer -->
+          <div class="px-4 py-3 bg-samp-card border-b border-samp-border flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <span class="w-3 h-3 rounded-full bg-samp-offline"></span>
+              <span class="w-3 h-3 rounded-full bg-samp-amber"></span>
+              <span class="w-3 h-3 rounded-full bg-samp-online"></span>
+              <span class="ml-2 font-hud text-xs sm:text-sm font-semibold text-zinc-200 tracking-wide">
+                terminal@samp-hub:~$ <span class="text-samp-teal">ia-assistente</span>
+              </span>
+            </div>
+            <div class="flex items-center gap-2">
+              <span id="aiModePill" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-samp-amber/15 text-samp-amber border border-samp-amber/30">
+                Base Local SA-MP
+              </span>
+              <button id="btnClearChat" class="text-zinc-400 hover:text-white text-xs px-2 py-1 rounded hover:bg-samp-border transition" title="Limpar conversa">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Mensagens -->
+          <div id="chatMessages" class="p-4 sm:p-5 space-y-4 h-[380px] sm:h-[430px] overflow-y-auto bg-samp-bg/60">
+            <!-- Mensagem inicial -->
+            <div class="flex items-start gap-3">
+              <div class="w-8 h-8 rounded-lg bg-samp-teal/15 border border-samp-teal/40 flex items-center justify-center text-samp-teal shrink-0">
+                <i class="fa-solid fa-robot text-sm"></i>
+              </div>
+              <div class="bg-samp-card border border-samp-border rounded-2xl rounded-tl-sm px-4 py-3 text-sm text-zinc-200 max-w-[90%] leading-relaxed">
+                <p class="font-semibold text-samp-teal mb-1">Fala, jogador! Sou a IA SA-MP.</p>
+                <p>Posso te ajudar com <strong>scripts em Pawn</strong>, corrigir <strong>crashes e erros</strong>, montar seu <strong>server.cfg</strong>, explicar plugins (<em>Streamer, MySQL, Sscanf</em>), comandos de Roleplay ou migrar para o <strong>open.mp</strong>. Escolha uma sugestão abaixo ou digite sua pergunta!</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- Chips de Sugestão Rápida -->
+          <div class="px-4 py-2.5 bg-samp-card/60 border-t border-samp-border/70 flex flex-wrap gap-2">
+            <button class="chip-btn px-3 py-1.5 rounded-full text-xs font-medium bg-samp-surface hover:bg-samp-border border border-samp-border text-zinc-300 hover:text-samp-amber transition">
+              Como criar comando em Pawn?
+            </button>
+            <button class="chip-btn px-3 py-1.5 rounded-full text-xs font-medium bg-samp-surface hover:bg-samp-border border border-samp-border text-zinc-300 hover:text-samp-amber transition">
+              Erro ao abrir SA-MP / Crash
+            </button>
+            <button class="chip-btn px-3 py-1.5 rounded-full text-xs font-medium bg-samp-surface hover:bg-samp-border border border-samp-border text-zinc-300 hover:text-samp-amber transition">
+              Configurar server.cfg
+            </button>
+            <button class="chip-btn px-3 py-1.5 rounded-full text-xs font-medium bg-samp-surface hover:bg-samp-border border border-samp-border text-zinc-300 hover:text-samp-amber transition">
+              Diferença entre SA-MP e open.mp
+            </button>
+          </div>
+
+          <!-- Input do Chat -->
+          <form id="chatForm" class="p-3 bg-samp-card border-t border-samp-border flex items-center gap-2">
+            <input id="chatInput" type="text" placeholder="Ex: Como usar Streamer ou corrigir erro 0x0040FB80?" class="flex-1 px-4 py-3 rounded-xl bg-samp-bg border border-samp-border text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-samp-teal transition" autocomplete="off" />
+            <button id="btnSendChat" type="submit" class="px-5 py-3 rounded-xl bg-samp-amber hover:bg-samp-amberDark text-black font-bold text-sm transition flex items-center gap-2 shrink-0">
+              <span>Enviar</span>
+              <i class="fa-solid fa-paper-plane"></i>
+            </button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- Seção: Sobre -->
+    <section id="sobre" class="py-10 sm:py-12 border-t border-samp-border/60">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="grid md:grid-cols-3 gap-5">
+          <div class="p-5 rounded-2xl bg-samp-surface border border-samp-border">
+            <div class="w-10 h-10 rounded-xl bg-samp-amber/15 text-samp-amber flex items-center justify-center mb-3">
+              <i class="fa-brands fa-github text-xl"></i>
+            </div>
+            <h3 class="font-hud font-bold text-lg text-white">Pronto para GitHub Pages</h3>
+            <p class="text-sm text-zinc-400 mt-1.5 leading-relaxed">
+              Tudo reunido em um único arquivo <code class="text-samp-amber">index.html</code>. Basta fazer upload no seu repositório e ativar o GitHub Pages nas configurações.
+            </p>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-samp-surface border border-samp-border">
+            <div class="w-10 h-10 rounded-xl bg-samp-online/10 text-samp-online flex items-center justify-center mb-3">
+              <i class="fa-solid fa-bolt text-xl"></i>
+            </div>
+            <h3 class="font-hud font-bold text-lg text-white">Rápido e Responsivo</h3>
+            <p class="text-sm text-zinc-400 mt-1.5 leading-relaxed">
+              Layout moderno inspirado no HUD clássico de San Andreas, adaptado para celular, tablet e desktop com filtros instantâneos e salvamento local.
+            </p>
+          </div>
+
+          <div class="p-5 rounded-2xl bg-samp-surface border border-samp-border">
+            <div class="w-10 h-10 rounded-xl bg-samp-teal/10 text-samp-teal flex items-center justify-center mb-3">
+              <i class="fa-solid fa-code text-xl"></i>
+            </div>
+            <h3 class="font-hud font-bold text-lg text-white">IA Híbrida (Offline + Live)</h3>
+            <p class="text-sm text-zinc-400 mt-1.5 leading-relaxed">
+              Funciona na hora com nossa base de conhecimento SA-MP e suporta conexão direta opcional com a API do Google Gemini usando sua própria chave.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Rodapé -->
+  <footer class="border-t border-samp-border bg-samp-surface/60 py-6">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-400">
+      <p>
+        <strong class="text-white font-hud">SA-MP Hub</strong> • Projeto feito por fã da comunidade San Andreas Multiplayer.
+      </p>
+      <p>
+        Arquivo único pronto para <span class="text-samp-amber font-semibold">GitHub Pages (index.html)</span>.
+      </p>
+    </div>
+  </footer>
+
+  <!-- Modal: Adicionar Servidor -->
+  <div id="addServerModal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="w-full max-w-md rounded-2xl bg-samp-surface border border-samp-border p-5 sm:p-6 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-hud text-xl font-bold text-white flex items-center gap-2">
+          <i class="fa-solid fa-plus-circle text-samp-amber"></i>
+          Adicionar Servidor SA-MP
+        </h3>
+        <button id="btnCloseAddModal" class="text-zinc-400 hover:text-white p-1">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <form id="addServerForm" class="space-y-3.5">
+        <div>
+          <label class="block text-xs font-semibold text-zinc-300 mb-1">Nome do Servidor</label>
+          <input id="newServerName" type="text" required placeholder="Ex: Los Santos Real Life RP" class="w-full px-3.5 py-2.5 rounded-xl bg-samp-bg border border-samp-border text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-samp-amber" />
+        </div>
+
+        <div class="grid grid-cols-3 gap-3">
+          <div class="col-span-2">
+            <label class="block text-xs font-semibold text-zinc-300 mb-1">IP / Domínio</label>
+            <input id="newServerIp" type="text" required placeholder="ip.exemplo.com" class="w-full px-3.5 py-2.5 rounded-xl bg-samp-bg border border-samp-border text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-samp-amber" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-zinc-300 mb-1">Porta</label>
+            <input id="newServerPort" type="number" required value="7777" min="1" max="65535" class="w-full px-3.5 py-2.5 rounded-xl bg-samp-bg border border-samp-border text-sm text-white focus:outline-none focus:border-samp-amber" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-zinc-300 mb-1">Categoria</label>
+            <select id="newServerTag" class="w-full px-3.5 py-2.5 rounded-xl bg-samp-bg border border-samp-border text-sm text-white focus:outline-none focus:border-samp-amber">
+              <option value="RP">Roleplay (RP)</option>
+              <option value="RPG">RPG</option>
+              <option value="DM">Mata-Mata / DM</option>
+              <option value="Drift">Drift / Freeroam</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-zinc-300 mb-1">Máx. Players</label>
+            <input id="newServerMax" type="number" value="200" min="10" max="1000" class="w-full px-3.5 py-2.5 rounded-xl bg-samp-bg border border-samp-border text-sm text-white focus:outline-none focus:border-samp-amber" />
+          </div>
+        </div>
+
+        <p class="text-[11px] text-zinc-500">
+          O servidor será salvo no seu navegador (<code class="text-zinc-400">localStorage</code>). Se uma API CORS estiver configurada, tentaremos consultar o status real.
+        </p>
+
+        <div class="flex items-center justify-end gap-2 pt-2">
+          <button type="button" id="btnCancelAddModal" class="px-4 py-2 rounded-xl bg-samp-card hover:bg-samp-border text-sm text-zinc-300 transition">Cancelar</button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-samp-amber hover:bg-samp-amberDark text-black font-bold text-sm transition">Salvar Servidor</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Container de Notificações Toast -->
+  <div id="toastContainer" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <script>
+    // =========================================================================
+    // 1. DADOS INICIAIS E ESTADO DA APLICAÇÃO
+    // =========================================================================
+    const STORAGE_KEYS = {
+      servers: 'samp_hub_custom_servers_v1',
+      queryApi: 'samp_hub_query_api_v1',
+      geminiKey: 'samp_hub_gemini_key_v1'
+    };
+
+    const defaultServers = [
+      {
+        id: 'srv-1',
+        name: 'Brasil Vida Real • Roleplay',
+        ip: 'rp.brasilvidareal.com',
+        port: 7777,
+        mode: 'Roleplay',
+        tag: 'RP',
+        online: true,
+        players: 420,
+        maxPlayers: 500,
+        ping: 42,
+        map: 'Los Santos',
+        custom: false
+      },
+      {
+        id: 'srv-2',
+        name: 'Los Santos Legends RPG',
+        ip: '198.51.100.24',
+        port: 7777,
+        mode: 'RPG',
+        tag: 'RP',
+        online: true,
+        players: 286,
+        maxPlayers: 350,
+        ping: 58,
+        map: 'San Andreas',
+        custom: false
+      },
+      {
+        id: 'srv-3',
+        name: 'Arena Favela DM & X1',
+        ip: 'dm.arenafavela.net',
+        port: 7778,
+        mode: 'Mata-Mata / DM',
+        tag: 'DM',
+        online: true,
+        players: 134,
+        maxPlayers: 200,
+        ping: 35,
+        map: 'Ganton / Idlewood',
+        custom: false
+      },
+      {
+        id: 'srv-4',
+        name: 'BR Drift & Stunt Paradise',
+        ip: 'drift.paradisesamp.com',
+        port: 7777,
+        mode: 'Drift / Freeroam',
+        tag: 'Drift',
+        online: true,
+        players: 92,
+        maxPlayers: 150,
+        ping: 67,
+        map: 'San Fierro',
+        custom: false
+      },
+      {
+        id: 'srv-5',
+        name: 'Cidade Nova RP [Manutenção]',
+        ip: '203.0.113.88',
+        port: 7777,
+        mode: 'Roleplay',
+        tag: 'RP',
+        online: false,
+        players: 0,
+        maxPlayers: 400,
+        ping: 0,
+        map: 'Las Venturas',
+        custom: false
+      },
+      {
+        id: 'srv-6',
+        name: 'Grove Street GangWars DM',
+        ip: 'gangs.grovestreet.br',
+        port: 7780,
+        mode: 'Mata-Mata / DM',
+        tag: 'DM',
+        online: false,
+        players: 0,
+        maxPlayers: 180,
+        ping: 0,
+        map: 'Los Santos',
+        custom: false
+      }
+    ];
+
+    let servers = loadServers();
+    let currentFilter = 'all';
+    let searchTerm = '';
+
+    function loadServers() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.servers) || '[]');
+        return [...defaultServers, ...saved];
+      } catch {
+        return [...defaultServers];
+      }
+    }
+
+    function saveCustomServers() {
+      const customOnly = servers.filter(s => s.custom);
+      localStorage.setItem(STORAGE_KEYS.servers, JSON.stringify(customOnly));
+    }
+
+    // =========================================================================
+    // 2. SISTEMA DE TOAST (SEM ALERT)
+    // =========================================================================
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-samp-card border-samp-online/50 text-white',
+        info: 'bg-samp-card border-samp-amber/50 text-white',
+        error: 'bg-samp-card border-samp-offline/50 text-white'
+      };
+      const icons = {
+        success: 'fa-circle-check text-samp-online',
+        info: 'fa-circle-info text-samp-amber',
+        error: 'fa-triangle-exclamation text-samp-offline'
+      };
+
+      toast.className = `toast-enter pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border shadow-xl text-sm font-medium ${colors[type] || colors.info}`;
+      toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.info}"></i><span>${message}</span>`;
+      container.appendChild(toast);
+
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(10px)';
+        toast.style.transition = 'all 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, 2800);
+    }
+
+    // Copiar texto compatível com iFrames / GitHub Pages
+    function copyToClipboard(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        showToast(`IP copiado: ${text}`, 'success');
+      } catch {
+        showToast('Não foi possível copiar o IP.', 'error');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    // =========================================================================
+    // 3. RENDERIZAÇÃO DOS SERVIDORES E ESTATÍSTICAS
+    // =========================================================================
+    function updateStats() {
+      const total = servers.length;
+      const onlineCount = servers.filter(s => s.online).length;
+      const totalPlayers = servers.reduce((acc, s) => acc + (s.online ? s.players : 0), 0);
+
+      document.getElementById('statTotalServers').textContent = total;
+      document.getElementById('statTotalPlayers').textContent = totalPlayers.toLocaleString('pt-BR');
+      document.getElementById('statOnlineServers').textContent = `${onlineCount} / ${total}`;
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function renderServers() {
+      const grid = document.getElementById('serversGrid');
+      const empty = document.getElementById('emptyServers');
+
+      const filtered = servers.filter(s => {
+        const matchesFilter =
+          currentFilter === 'all' ||
+          (currentFilter === 'online' && s.online) ||
+          (currentFilter === 'offline' && !s.online) ||
+          s.tag === currentFilter ||
+          (currentFilter === 'RP' && (s.tag === 'RP' || s.tag === 'RPG'));
+
+        const q = searchTerm.trim().toLowerCase();
+        const matchesSearch = !q ||
+          s.name.toLowerCase().includes(q) ||
+          `${s.ip}:${s.port}`.toLowerCase().includes(q) ||
+          s.mode.toLowerCase().includes(q);
+
+        return matchesFilter && matchesSearch;
+      });
+
+      grid.innerHTML = '';
+
+      if (filtered.length === 0) {
+        empty.classList.remove('hidden');
+      } else {
+        empty.classList.add('hidden');
+        filtered.forEach(server => {
+          const pct = server.online && server.maxPlayers > 0
+            ? Math.min(100, Math.round((server.players / server.maxPlayers) * 100))
+            : 0;
+          const address = `${server.ip}:${server.port}`;
+
+          const card = document.createElement('article');
+          card.className = 'group p-5 rounded-2xl bg-samp-surface border border-samp-border hover:border-samp-amber/50 transition flex flex-col justify-between gap-4 shadow-lg shadow-black/20';
+
+          const statusBadge = server.online
+            ? `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-samp-online/15 text-samp-online border border-samp-online/30">
+                 <span class="w-1.5 h-1.5 rounded-full bg-samp-online dot-pulse"></span>ONLINE
+               </span>`
+            : `<span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold uppercase tracking-wider bg-samp-offline/15 text-samp-offline border border-samp-offline/30">
+                 <span class="w-1.5 h-1.5 rounded-full bg-samp-offline"></span>OFFLINE
+               </span>`;
+
+          const pingColor = server.ping < 60 ? 'text-samp-online' : server.ping < 120 ? 'text-samp-amber' : 'text-samp-offline';
+          const pingHtml = server.online
+            ? `<span class="text-xs font-medium ${pingColor}"><i class="fa-solid fa-wifi mr-1"></i>${server.ping} ms</span>`
+            : `<span class="text-xs font-medium text-zinc-500"><i class="fa-solid fa-wifi mr-1"></i>-- ms</span>`;
+
+          const removeBtn = server.custom
+            ? `<button onclick="removeServer('${server.id}')" class="p-2 rounded-lg text-zinc-500 hover:text-samp-offline hover:bg-samp-offline/10 transition" title="Remover servidor"><i class="fa-solid fa-trash-can text-xs"></i></button>`
+            : '';
+
+          card.innerHTML = `
+            <div class="space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0">
+                  <h3 class="font-hud font-bold text-lg text-white truncate group-hover:text-samp-amber transition">${escapeHtml(server.name)}</h3>
+                  <div class="flex flex-wrap items-center gap-2 mt-1">
+                    <span class="px-2 py-0.5 rounded-md bg-samp-card border border-samp-border text-[11px] font-semibold text-zinc-300">${escapeHtml(server.mode)}</span>
+                    <span class="text-xs text-zinc-500"><i class="fa-solid fa-location-dot mr-1"></i>${escapeHtml(server.map || 'San Andreas')}</span>
+                  </div>
+                </div>
+                ${statusBadge}
+              </div>
+
+              <!-- Barra de jogadores -->
+              <div class="space-y-1.5 pt-1">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="text-zinc-400 font-medium">
+                    <i class="fa-solid fa-user-group mr-1.5 text-samp-amber"></i>
+                    <strong class="text-white">${server.online ? server.players : 0}</strong> / ${server.maxPlayers} jogadores
+                  </span>
+                  ${pingHtml}
+                </div>
+                <div class="w-full h-2 rounded-full bg-samp-bg overflow-hidden border border-samp-border/60">
+                  <div class="h-full rounded-full transition-all duration-500 ${server.online ? 'bg-gradient-to-r from-samp-teal to-samp-online' : 'bg-zinc-700'}" style="width: ${pct}%"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Rodapé do card: IP + Copiar -->
+            <div class="flex items-center justify-between gap-2 pt-3 border-t border-samp-border/70">
+              <code class="text-xs text-zinc-300 bg-samp-bg px-2.5 py-1.5 rounded-lg border border-samp-border truncate">${escapeHtml(address)}</code>
+              <div class="flex items-center gap-1 shrink-0">
+                ${removeBtn}
+                <button onclick="copyToClipboard('${escapeHtml(address)}')" class="px-3 py-1.5 rounded-lg bg-samp-card hover:bg-samp-amber hover:text-black border border-samp-border text-xs font-semibold text-zinc-200 transition flex items-center gap-1.5">
+                  <i class="fa-regular fa-copy"></i> Copiar IP
+                </button>
+              </div>
+            </div>
+          `;
+
+          grid.appendChild(card);
+        });
+      }
+
+      updateStats();
+    }
+
+    function removeServer(id) {
+      servers = servers.filter(s => s.id !== id);
+      saveCustomServers();
+      renderServers();
+      showToast('Servidor removido da sua lista.', 'info');
+    }
+
+    // Atualizar status (real via API CORS se configurada, ou simulado)
+    async function refreshServers() {
+      const icon = document.getElementById('refreshIcon');
+      icon.classList.add('fa-spin');
+
+      const apiTemplate = localStorage.getItem(STORAGE_KEYS.queryApi) || '';
+
+      if (apiTemplate) {
+        await Promise.all(servers.map(async (srv) => {
+          try {
+            const url = apiTemplate
+              .replace('{ip}', encodeURIComponent(srv.ip))
+              .replace('{port}', encodeURIComponent(srv.port));
+            const res = await fetch(url);
+            if (!res.ok) throw new Error('Falha na API');
+            const data = await res.json();
+            srv.online = Boolean(data.online);
+            if (typeof data.players === 'number') srv.players = data.players;
+            if (typeof data.maxPlayers === 'number') srv.maxPlayers = data.maxPlayers;
+            if (typeof data.ping === 'number') srv.ping = data.ping;
+          } catch {
+            srv.online = false;
+            srv.players = 0;
+            srv.ping = 0;
+          }
+        }));
+        showToast('Status atualizado via API configurada.', 'success');
+      } else {
+        // Simulação realista de variação de jogadores e ping
+        await new Promise(r => setTimeout(r, 550));
+        servers = servers.map(srv => {
+          if (!srv.online) {
+            return srv;
+          }
+          const delta = Math.floor(Math.random() * 19) - 9;
+          const nextPlayers = Math.max(12, Math.min(srv.maxPlayers, srv.players + delta));
+          const nextPing = Math.max(22, Math.min(140, srv.ping + Math.floor(Math.random() * 13) - 6));
+          return { ...srv, players: nextPlayers, ping: nextPing };
+        });
+        showToast('Status simulado atualizado!', 'info');
+      }
+
+      icon.classList.remove('fa-spin');
+      renderServers();
+    }
+
+    // Eventos de Busca, Filtros e Modais
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      searchTerm = e.target.value;
+      renderServers();
+    });
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => {
+          b.classList.remove('bg-samp-amber', 'text-black');
+          b.classList.add('bg-samp-card', 'text-zinc-300');
+        });
+        btn.classList.add('bg-samp-amber', 'text-black');
+        btn.classList.remove('bg-samp-card', 'text-zinc-300');
+        currentFilter = btn.dataset.filter;
+        renderServers();
+      });
+    });
+
+    document.getElementById('btnRefresh').addEventListener('click', refreshServers);
+
+    // Painel API CORS
+    const apiConfigPanel = document.getElementById('apiConfigPanel');
+    const queryApiInput = document.getElementById('queryApiInput');
+    const apiModeLabel = document.getElementById('apiModeLabel');
+
+    function syncApiConfigUI() {
+      const saved = localStorage.getItem(STORAGE_KEYS.queryApi) || '';
+      queryApiInput.value = saved;
+      apiModeLabel.innerHTML = saved
+        ? `Modo atual: <span class="text-samp-online font-semibold">API Real Conectada</span>`
+        : `Modo atual: <span class="text-samp-amber font-semibold">Simulado (Demo Local)</span>`;
+    }
+
+    document.getElementById('btnToggleApiConfig').addEventListener('click', () => {
+      apiConfigPanel.classList.toggle('hidden');
+    });
+    document.getElementById('btnCloseApiConfig').addEventListener('click', () => {
+      apiConfigPanel.classList.add('hidden');
+    });
+    document.getElementById('btnSaveApiConfig').addEventListener('click', () => {
+      const val = queryApiInput.value.trim();
+      if (!val || !val.includes('{ip}')) {
+        showToast('Use uma URL válida contendo {ip} e {port}.', 'error');
+        return;
+      }
+      localStorage.setItem(STORAGE_KEYS.queryApi, val);
+      syncApiConfigUI();
+      showToast('Endpoint de API salvo!', 'success');
+    });
+    document.getElementById('btnClearApiConfig').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEYS.queryApi);
+      syncApiConfigUI();
+      showToast('Voltando para o modo Demo.', 'info');
+    });
+
+    // Modal Adicionar Servidor
+    const addModal = document.getElementById('addServerModal');
+    const closeAddModal = () => addModal.classList.add('hidden');
+
+    document.getElementById('btnOpenAddModal').addEventListener('click', () => addModal.classList.remove('hidden'));
+    document.getElementById('btnCloseAddModal').addEventListener('click', closeAddModal);
+    document.getElementById('btnCancelAddModal').addEventListener('click', closeAddModal);
+
+    document.getElementById('addServerForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('newServerName').value.trim();
+      const ip = document.getElementById('newServerIp').value.trim();
+      const port = parseInt(document.getElementById('newServerPort').value, 10) || 7777;
+      const tag = document.getElementById('newServerTag').value;
+      const maxPlayers = parseInt(document.getElementById('newServerMax').value, 10) || 200;
+
+      const modeMap = { RP: 'Roleplay', RPG: 'RPG', DM: 'Mata-Mata / DM', Drift: 'Drift / Freeroam' };
+
+      const newSrv = {
+        id: 'custom-' + Date.now(),
+        name,
+        ip,
+        port,
+        mode: modeMap[tag] || tag,
+        tag: tag === 'RPG' ? 'RP' : tag,
+        online: true,
+        players: Math.floor(Math.random() * Math.max(15, maxPlayers * 0.45)) + 5,
+        maxPlayers,
+        ping: Math.floor(Math.random() * 55) + 28,
+        map: 'San Andreas',
+        custom: true
+      };
+
+      servers.unshift(newSrv);
+      saveCustomServers();
+      renderServers();
+      e.target.reset();
+      document.getElementById('newServerPort').value = 7777;
+      document.getElementById('newServerMax').value = 200;
+      closeAddModal();
+      showToast(`"${name}" adicionado à lista!`, 'success');
+    });
+
+    // =========================================================================
+    // 4. IA ASSISTENTE SA-MP (OFFLINE INTELIGENTE + GEMINI OPCIONAL)
+    // =========================================================================
+    const chatMessages = document.getElementById('chatMessages');
+    const chatForm = document.getElementById('chatForm');
+    const chatInput = document.getElementById('chatInput');
+    const geminiConfigPanel = document.getElementById('geminiConfigPanel');
+    const geminiKeyInput = document.getElementById('geminiKeyInput');
+    const aiModePill = document.getElementById('aiModePill');
+    const geminiBadgeText = document.getElementById('geminiBadgeText');
+
+    function syncGeminiUI() {
+      const hasKey = Boolean(localStorage.getItem(STORAGE_KEYS.geminiKey));
+      if (hasKey) {
+        aiModePill.textContent = 'Gemini Live Ativo';
+        aiModePill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-samp-teal/15 text-samp-teal border border-samp-teal/30';
+        geminiBadgeText.textContent = 'API Gemini Ativa';
+      } else {
+        aiModePill.textContent = 'Base Local SA-MP';
+        aiModePill.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-samp-amber/15 text-samp-amber border border-samp-amber/30';
+        geminiBadgeText.textContent = 'Configurar API Key (Gemini)';
+      }
+    }
+
+    document.getElementById('btnToggleGeminiKey').addEventListener('click', () => {
+      geminiKeyInput.value = localStorage.getItem(STORAGE_KEYS.geminiKey) || '';
+      geminiConfigPanel.classList.toggle('hidden');
+    });
+    document.getElementById('btnCloseGeminiPanel').addEventListener('click', () => geminiConfigPanel.classList.add('hidden'));
+    document.getElementById('btnSaveGeminiKey').addEventListener('click', () => {
+      const key = geminiKeyInput.value.trim();
+      if (!key) {
+        showToast('Cole uma API Key válida.', 'error');
+        return;
+      }
+      localStorage.setItem(STORAGE_KEYS.geminiKey, key);
+      syncGeminiUI();
+      geminiConfigPanel.classList.add('hidden');
+      showToast('Modo Gemini Live ativado!', 'success');
+    });
+    document.getElementById('btnRemoveGeminiKey').addEventListener('click', () => {
+      localStorage.removeItem(STORAGE_KEYS.geminiKey);
+      geminiKeyInput.value = '';
+      syncGeminiUI();
+      showToast('Voltando para a base offline SA-MP.', 'info');
+    });
+
+    document.getElementById('btnClearChat').addEventListener('click', () => {
+      chatMessages.innerHTML = '';
+      appendMessage('ai', 'Conversa limpa! Mande sua próxima dúvida sobre SA-MP, Pawn ou servidores.');
+    });
+
+    // Motor de conhecimento offline (funciona na hora no GitHub Pages)
+    function getOfflineSampAnswer(question) {
+      const q = question.toLowerCase();
+
+      if (q.includes('comando') || q.includes('pawn') || q.includes('zcmd') || q.includes('cmd')) {
+        return `Para criar comandos rápidos e organizados em <strong>Pawn</strong>, use <strong>Pawn.CMD</strong> ou <strong>ZCMD</strong> com <strong>sscanf2</strong>.<br><br>Exemplo de comando <code>/vida</code>:
+<pre class="ai-code">CMD:vida(playerid, params[])
+{
+    new targetid, Float:valor;
+    if (sscanf(params, "uf", targetid, valor))
+        return SendClientMessage(playerid, -1, "Use: /vida [id] [valor]");
+
+    if (!IsPlayerConnected(targetid))
+        return SendClientMessage(playerid, -1, "Jogador offline.");
+
+    SetPlayerHealth(targetid, valor);
+    SendClientMessage(playerid, 0x4ADE80FF, "Vida alterada com sucesso!");
+    return 1;
+}</pre>
+<strong>Dica:</strong> Compile sempre pelo <em>Pawn Compiler</em> atualizado (e de preferência usando <code>sampctl</code> ou VS Code).`;
+      }
+
+      if (q.includes('crash') || q.includes('erro') || q.includes('abrir') || q.includes('0x')) {
+        return `Os crashes mais comuns ao abrir o SA-MP costumam ser resolvidos com este checklist:<br>
+<ul class="list-disc pl-5 mt-1.5 space-y-1">
+  <li><strong>Versão do GTA:</strong> O SA-MP exige o executável <code>gta_sa.exe</code> versão <strong>1.0 US</strong> (Hoodlum).</li>
+  <li><strong>Excluir <code>gta_sa.set</code>:</strong> Vá em <em>Documentos → GTA San Andreas User Files</em> e apague o arquivo <code>gta_sa.set</code>.</li>
+  <li><strong>Mods / CLEO:</strong> Mods gráficos, ENB ou skins incompatíveis causam erros como <code>0x0040FB80</code> ou <code>0x00746929</code>. Teste em um GTA limpo.</li>
+  <li><strong>Windows 10/11:</strong> Ative o <em>DirectPlay</em> em "Recursos do Windows" e defina modo de compatibilidade para Windows 98/XP se necessário.</li>
+</ul>`;
+      }
+
+      if (q.includes('server.cfg') || q.includes('configurar servidor') || q.includes('cfg')) {
+        return `Aqui está uma base limpa e segura para o seu <strong>server.cfg</strong>:<br>
+<pre class="ai-code">echo Executando server.cfg...
+lanmode 0
+rcon_password TroqueEssaSenhaForte123
+maxplayers 200
+port 7777
+hostname Meu Servidor SA-MP | RP Brasil
+gamemode0 meugm 1
+filterscripts
+plugins streamer sscanf mysql
+announce 1
+chatlogging 1
+weburl www.meusite.com
+language Portuguese</pre>
+<strong>Importante:</strong> Em servidores Linux, os nomes dos plugins precisam terminar com <code>.so</code> (ex: <code>streamer.so</code>). Nunca deixe <code>rcon_password changeme</code>.`;
+      }
+
+      if (q.includes('open.mp') || q.includes('openmp') || q.includes('diferença')) {
+        return `O <strong>open.mp</strong> (Open Multiplayer) é o sucessor moderno e retrocompatível do SA-MP:<br>
+<ul class="list-disc pl-5 mt-1.5 space-y-1">
+  <li><strong>Retrocompatível:</strong> Seu gamemode (<code>.amx</code>) e plugins do SA-MP rodam praticamente sem alterações.</li>
+  <li><strong>Mais estável e seguro:</strong> Corrige bugs antigos de rede, memória e exploits de DDoS/crashers do cliente 0.3.7.</li>
+  <li><strong>Desempenho:</strong> Melhor gerenciamento de objetos, atores e conexões, além de suporte contínuo da comunidade.</li>
+</ul>
+Para novos projetos, migrar para o <strong>open.mp</strong> é altamente recomendado.`;
+      }
+
+      if (q.includes('streamer') || q.includes('mysql') || q.includes('sscanf') || q.includes('plugin')) {
+        return `Os 3 plugins essenciais para qualquer servidor SA-MP moderno são:<br>
+<ul class="list-disc pl-5 mt-1.5 space-y-1">
+  <li><strong>Streamer (Incognito):</strong> Quebra o limite nativo de objetos, pickups e checkpoints criando-os dinamicamente conforme o jogador se aproxima.</li>
+  <li><strong>sscanf2:</strong> Facilita muito ler parâmetros de comandos (ex: <code>"ui"</code> para jogador + inteiro) e dados de banco.</li>
+  <li><strong>MySQL (BlueG R41+):</strong> Permite salvar contas, veículos e casas de forma assíncrona usando <em>threaded queries</em> sem travar o servidor.</li>
+</ul>`;
+      }
+
+      if (q.includes('anti-cheat') || q.includes('anticheat') || q.includes('hack') || q.includes('cheat')) {
+        return `Dicas práticas de <strong>Anti-Cheat</strong> no SA-MP:<br>
+<ul class="list-disc pl-5 mt-1.5 space-y-1">
+  <li>Faça <strong>server-side</strong> de dinheiro, armas, colete e vida (nunca confie apenas no valor do cliente).</li>
+  <li>Valide teleporte verificando a distância percorrida por segundo no <code>OnPlayerUpdate</code>.</li>
+  <li>Use bibliotecas consolidadas como <strong>nex-ac</strong> para proteção contra airbreak, speedhack, weapon hack e car troll.</li>
+</ul>`;
+      }
+
+      return `Entendi sua dúvida sobre <strong>"${escapeHtml(question)}"</strong>! No modo offline do SA-MP Hub, minhas respostas são focadas em:<br>
+<ul class="list-disc pl-5 mt-1.5 space-y-1">
+  <li><strong>Pawn Scripting</strong> (comandos, ZCMD/Pawn.CMD, variáveis, timers)</li>
+  <li><strong>Erros e Crashes</strong> do cliente SA-MP e <code>gta_sa.set</code></li>
+  <li><strong>Configuração</strong> de <code>server.cfg</code>, plugins (Streamer, MySQL, Sscanf) e Anti-Cheat</li>
+  <li><strong>SA-MP vs open.mp</strong></li>
+</ul>
+<p class="mt-2 text-xs text-zinc-400">Dica: para perguntas totalmente abertas e códigos sob medida, clique em <strong>"Configurar API Key (Gemini)"</strong> no topo do chat.</p>`;
+    }
+
+    // Chamada opcional para Gemini API diretamente do navegador
+    async function askGemini(question, apiKey) {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+      const systemPrompt = 'Você é um assistente especialista em SA-MP (San Andreas Multiplayer), open.mp, scripting em Pawn, configuração de server.cfg, plugins (Streamer, MySQL, sscanf) e correção de crashes. Responda sempre em Português do Brasil (pt-BR) de forma clara, técnica e objetiva.';
+
+      const response = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          contents: [
+            { role: 'user', parts: [{ text: `${systemPrompt}\n\nPergunta do usuário: ${question}` }] }
+          ]
+        })
+      });
+
+      if (!response.ok) {
+        throw new Error(`Erro da API Gemini (${response.status})`);
+      }
+
+      const data = await response.json();
+      const text = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+      if (!text) throw new Error('Resposta vazia da IA.');
+
+      // Formatação simples de blocos de código e negrito
+      return escapeHtml(text)
+        .replace(/```(?:\w+)?\n([\s\S]*?)```/g, '<pre class="ai-code">$1</pre>')
+        .replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>')
+        .replace(/`([^`]+)`/g, '<code class="px-1 py-0.5 rounded bg-samp-bg text-samp-amber">$1</code>')
+        .replace(/\n/g, '<br>');
+    }
+
+    function appendMessage(role, htmlContent) {
+      const wrapper = document.createElement('div');
+      if (role === 'user') {
+        wrapper.className = 'flex items-start justify-end gap-3';
+        wrapper.innerHTML = `
+          <div class="bg-samp-amber/15 border border-samp-amber/35 rounded-2xl rounded-tr-sm px-4 py-2.5 text-sm text-white max-w-[85%]">
+            ${htmlContent}
+          </div>
+          <div class="w-8 h-8 rounded-lg bg-samp-amber text-black flex items-center justify-center shrink-0 font-bold text-xs">
+            <i class="fa-solid fa-user"></i>
+          </div>
+        `;
+      } else {
+        wrapper.className = 'flex items-start gap-3';
+        wrapper.innerHTML = `
+          <div class="w-8 h-8 rounded-lg bg-samp-teal/15 border border-samp-teal/40 flex items-center justify-center text-samp-teal shrink-0">
+            <i class="fa-solid fa-robot text-sm"></i>
+          </div>
+          <div class="bg-samp-card border border-samp-border rounded-2xl rounded-tl-sm px-4 py-3 text-sm text-zinc-200 max-w-[90%] leading-relaxed">
+            ${htmlContent}
+          </div>
+        `;
+      }
+      chatMessages.appendChild(wrapper);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+      return wrapper;
+    }
+
+    async function handleChatSubmit(text) {
+      const question = text.trim();
+      if (!question) return;
+
+      appendMessage('user', escapeHtml(question));
+      chatInput.value = '';
+
+      const loadingEl = appendMessage('ai', '<i class="fa-solid fa-circle-notch fa-spin text-samp-teal mr-2"></i>Analisando sua pergunta...');
+
+      const apiKey = localStorage.getItem(STORAGE_KEYS.geminiKey);
+      let replyHtml = '';
+
+      if (apiKey) {
+        try {
+          replyHtml = await askGemini(question, apiKey);
+        } catch {
+          replyHtml = `<p class="text-xs text-samp-amber mb-2"><i class="fa-solid fa-triangle-exclamation mr-1"></i>Não foi possível conectar à API Gemini agora. Usando a base local SA-MP:</p>` + getOfflineSampAnswer(question);
+        }
+      } else {
+        await new Promise(r => setTimeout(r, 380));
+        replyHtml = getOfflineSampAnswer(question);
+      }
+
+      loadingEl.remove();
+      appendMessage('ai', replyHtml);
+    }
+
+    chatForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      handleChatSubmit(chatInput.value);
+    });
+
+    document.querySelectorAll('.chip-btn').forEach(chip => {
+      chip.addEventListener('click', () => {
+        handleChatSubmit(chip.textContent);
+      });
+    });
+
+    // =========================================================================
+    // 5. INICIALIZAÇÃO
+    // =========================================================================
+    window.addEventListener('DOMContentLoaded', () => {
+      syncApiConfigUI();
+      syncGeminiUI();
+      renderServers();
+    });
+  </script>
+</body>
+</html>
