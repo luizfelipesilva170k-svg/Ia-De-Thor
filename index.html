@@ -3,493 +3,454 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SA-MP Hub • Servidores Reais & IA Completa</title>
+  <title>SA-MP Hub & IA</title>
   <style>
     :root {
-      --bg: #0b0d11;
-      --card: #131720;
-      --card-2: #191e2a;
-      --border: #252c3d;
-      --accent: #ff8c00;
-      --accent-hover: #ffa333;
-      --green: #22c55e;
-      --red: #ef4444;
-      --text: #e8ecf4;
-      --muted: #94a3b8;
+      --bg: #111318;
+      --panel: #1a1e26;
+      --panel-alt: #232834;
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --online: #22c55e;
+      --offline: #ef4444;
+      --border: #2e3440;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
-    body { background: var(--bg); color: var(--text); min-height: 100vh; line-height: 1.5; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 12px;
+      line-height: 1.4;
+    }
+
+    .container {
+      max-width: 780px;
+      margin: 0 auto;
+    }
 
     header {
-      background: linear-gradient(135deg, #11151f 0%, #1a140d 100%);
-      border-bottom: 1px solid var(--border);
-      padding: 18px 24px;
-      position: sticky; top: 0; z-index: 20;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--accent);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
-    .header-inner {
-      max-width: 1280px; margin: 0 auto;
-      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
-    }
-    .brand { display: flex; align-items: center; gap: 12px; }
-    .logo {
-      width: 42px; height: 42px; border-radius: 10px;
-      background: linear-gradient(135deg, var(--accent), #d95d00);
-      display: grid; place-items: center; font-weight: 900; font-size: 18px; color: #000;
-    }
-    .brand h1 { font-size: 20px; letter-spacing: 0.3px; }
-    .brand span { font-size: 12px; color: var(--muted); display: block; }
 
-    .stats-bar { display: flex; gap: 12px; flex-wrap: wrap; }
-    .stat-pill {
-      background: var(--card); border: 1px solid var(--border);
-      padding: 6px 12px; border-radius: 999px; font-size: 13px; display: flex; align-items: center; gap: 6px;
+    header h1 {
+      font-size: 1.35rem;
+      color: var(--accent);
+      letter-spacing: 0.5px;
     }
-    .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; }
-    .dot.on { background: var(--green); box-shadow: 0 0 8px var(--green); }
-    .dot.off { background: var(--red); }
 
-    main {
-      max-width: 1280px; margin: 24px auto; padding: 0 20px 40px;
-      display: grid; grid-template-columns: 1.4fr 1fr; gap: 24px;
+    header p {
+      font-size: 0.88rem;
+      color: var(--muted);
     }
-    @media (max-width: 980px) { main { grid-template-columns: 1fr; } }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .tab-btn {
+      background: var(--panel);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 11px;
+      border-radius: 8px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #111;
+      border-color: var(--accent);
+    }
 
     .panel {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 16px; overflow: hidden; display: flex; flex-direction: column;
+      display: none;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px;
     }
-    .panel-header {
-      padding: 16px 20px; border-bottom: 1px solid var(--border);
-      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-    }
-    .panel-header h2 { font-size: 16px; font-weight: 700; }
 
-    .btn {
-      background: var(--card-2); color: var(--text); border: 1px solid var(--border);
-      padding: 8px 14px; border-radius: 8px; cursor: pointer; font-size: 13px; font-weight: 600;
-      transition: 0.15s;
+    .panel.active {
+      display: block;
     }
-    .btn:hover { border-color: var(--accent); color: #fff; }
-    .btn-primary { background: var(--accent); color: #000; border-color: var(--accent); }
-    .btn-primary:hover { background: var(--accent-hover); color: #000; }
 
-    /* Filters */
-    .controls {
-      padding: 14px 20px; display: flex; gap: 10px; flex-wrap: wrap;
-      border-bottom: 1px solid var(--border); background: #0f131b;
+    /* Aba Servidores */
+    .server-toolbar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
     }
-    .controls input, .controls select {
-      background: var(--card); border: 1px solid var(--border); color: var(--text);
-      padding: 8px 12px; border-radius: 8px; font-size: 13px; outline: none;
-    }
-    .controls input { flex: 1; min-width: 180px; }
-    .controls input:focus, .controls select:focus { border-color: var(--accent); }
 
-    /* Server list */
+    input, textarea, button, select {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel-alt);
+      color: var(--text);
+      font-size: 0.95rem;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #111;
+      font-weight: 700;
+      border: none;
+      cursor: pointer;
+    }
+
+    button.primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .stats {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
     .server-list {
-      padding: 14px 20px; display: flex; flex-direction: column; gap: 12px;
-      max-height: 620px; overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 460px;
+      overflow-y: auto;
     }
+
     .server-card {
-      background: var(--card-2); border: 1px solid var(--border);
-      border-radius: 12px; padding: 14px; display: flex; flex-direction: column; gap: 10px;
-      transition: border-color 0.15s;
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
-    .server-card:hover { border-color: #3a4560; }
-    .server-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; }
-    .server-name { font-weight: 700; font-size: 15px; word-break: break-word; }
+
+    .server-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .server-name {
+      font-weight: 700;
+      font-size: 0.98rem;
+      color: #fff;
+    }
+
     .badge {
-      font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px;
-      text-transform: uppercase; white-space: nowrap;
+      font-size: 0.78rem;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-weight: 700;
+      white-space: nowrap;
+      background: rgba(34, 197, 94, 0.16);
+      color: var(--online);
+      border: 1px solid rgba(34, 197, 94, 0.35);
     }
-    .badge.on { background: rgba(34,197,94,0.15); color: var(--green); border: 1px solid rgba(34,197,94,0.35); }
-    .badge.off { background: rgba(239,68,68,0.15); color: var(--red); border: 1px solid rgba(239,68,68,0.35); }
 
     .server-meta {
-      display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--muted);
-    }
-    .progress-wrap {
-      height: 6px; background: #0c0f16; border-radius: 999px; overflow: hidden;
-    }
-    .progress-bar { height: 100%; background: linear-gradient(90deg, var(--accent), var(--green)); }
-    .server-actions { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
-    .ip-code {
+      font-size: 0.82rem;
+      color: var(--muted);
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      background: #0c0f16; border: 1px solid var(--border); padding: 4px 8px;
-      border-radius: 6px; font-size: 12px; color: #f8fafc;
+      word-break: break-all;
     }
 
-    /* Chat */
+    /* Aba IA */
+    .config-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
     .chat-box {
-      padding: 16px; height: 520px; overflow-y: auto;
-      display: flex; flex-direction: column; gap: 12px; background: #0e1118;
+      background: #101318;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      min-height: 240px;
+      max-height: 360px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 10px;
     }
+
     .msg {
-      max-width: 88%; padding: 10px 14px; border-radius: 12px; font-size: 14px;
-      white-space: pre-wrap; word-wrap: break-word;
+      padding: 9px 11px;
+      border-radius: 8px;
+      font-size: 0.92rem;
+      white-space: pre-wrap;
+      max-width: 92%;
     }
-    .msg.user { align-self: flex-end; background: var(--accent); color: #000; font-weight: 500; border-bottom-right-radius: 4px; }
-    .msg.ai { align-self: flex-start; background: var(--card-2); border: 1px solid var(--border); color: var(--text); border-bottom-left-radius: 4px; }
-    .msg small { display: block; font-size: 11px; opacity: 0.7; margin-top: 4px; }
 
-    .chat-input {
-      padding: 12px; border-top: 1px solid var(--border);
-      display: flex; gap: 8px; background: var(--card);
+    .msg.user {
+      align-self: flex-end;
+      background: #2563eb;
+      color: #fff;
     }
-    .chat-input input {
-      flex: 1; background: #0c0f16; border: 1px solid var(--border); color: var(--text);
-      padding: 10px 14px; border-radius: 10px; font-size: 14px; outline: none;
-    }
-    .chat-input input:focus { border-color: var(--accent); }
 
-    .quick-prompts {
-      padding: 10px 14px; display: flex; gap: 6px; flex-wrap: wrap;
-      border-top: 1px solid var(--border); background: #0f131b;
+    .msg.ia {
+      align-self: flex-start;
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      color: var(--text);
     }
-    .chip {
-      font-size: 11px; background: var(--card-2); border: 1px solid var(--border);
-      color: var(--muted); padding: 4px 10px; border-radius: 999px; cursor: pointer;
-    }
-    .chip:hover { color: #fff; border-color: var(--accent); }
 
-    /* Modal */
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.7);
-      display: none; place-items: center; z-index: 50; padding: 20px;
+    .msg.sys {
+      align-self: center;
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-align: center;
     }
-    .modal-backdrop.open { display: grid; }
-    .modal {
-      background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 20px; max-width: 460px; width: 100%;
-    }
-    .modal h3 { margin-bottom: 8px; }
-    .modal p { font-size: 13px; color: var(--muted); margin-bottom: 14px; }
-    .modal input {
-      width: 100%; background: #0c0f16; border: 1px solid var(--border); color: var(--text);
-      padding: 10px 12px; border-radius: 8px; margin-bottom: 14px; font-size: 13px;
-    }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; }
 
-    .toast {
-      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
-      background: var(--accent); color: #000; font-weight: 700; font-size: 13px;
-      padding: 10px 18px; border-radius: 999px; display: none; z-index: 60;
+    .chat-input-area {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
     }
-    .status-note { font-size: 12px; color: var(--muted); padding: 0 20px 12px; }
+
+    .note {
+      font-size: 0.78rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
   </style>
 </head>
 <body>
+  <div class="container">
+    <header>
+      <h1>SA-MP HUB &bull; SERVIDORES &amp; IA</h1>
+      <p>Painel estilo San Andreas Multiplayer com lista de servidores e assistente IA via ShareLLM.</p>
+    </header>
 
-<header>
-  <div class="header-inner">
-    <div class="brand">
-      <div class="logo">SA</div>
-      <div>
-        <h1>SA-MP Hub & IA</h1>
-        <span>Servidores reais em tempo real • Assistente IA completo</span>
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="servers">Servidores Online</button>
+      <button class="tab-btn" data-tab="ia">IA de SA-MP</button>
+    </div>
+
+    <!-- ABA SERVIDORES -->
+    <section id="tab-servers" class="panel active">
+      <div class="server-toolbar">
+        <input type="text" id="searchServer" placeholder="Buscar servidor por nome, IP ou gamemode..." />
+        <button class="primary" id="btnReloadServers">Atualizar lista</button>
       </div>
-    </div>
-    <div class="stats-bar">
-      <div class="stat-pill"><span class="dot on"></span> <strong id="statOnline">0</strong> online</div>
-      <div class="stat-pill">👥 <strong id="statPlayers">0</strong> players reais</div>
-      <div class="stat-pill" id="apiStatusPill">📡 Carregando API...</div>
-    </div>
+      <div class="stats" id="serverStats">Carregando servidores...</div>
+      <div class="server-list" id="serverList"></div>
+      <p class="note">
+        Nota técnica: navegadores não fazem consulta UDP direta em IPs SA-MP. A lista acima consulta a API pública da comunidade <code>api.open.mp/servers</code>. Se ela estiver indisponível ou bloqueada por CORS, o painel avisa na tela.
+      </p>
+    </section>
+
+    <!-- ABA IA -->
+    <section id="tab-ia" class="panel">
+      <div class="config-grid">
+        <input type="password" id="apiKey" placeholder="Cole sua API Key do ShareLLM (não é salva no GitHub)" />
+        <input type="text" id="endpoint" value="https://sharellm.net/v1/chat/completions" placeholder="Endpoint (ou URL do seu Cloudflare Worker)" />
+        <input type="text" id="modelo" value="gpt-4o-mini" placeholder="Nome exato do modelo no ShareLLM" />
+      </div>
+
+      <div class="chat-box" id="chatBox">
+        <div class="msg sys">Pergunte sobre SA-MP: scripts Pawno, erros do cliente, comandos, gamemodes ou servidores.</div>
+      </div>
+
+      <div class="chat-input-area">
+        <textarea id="pergunta" rows="2" placeholder="Ex: Como criar um comando /ajuda em Pawno?"></textarea>
+        <button class="primary" id="btnEnviar">Enviar para a IA</button>
+      </div>
+
+      <p class="note">
+        Se usar um Cloudflare Worker como proxy (recomendado para não expor sua chave), troque o campo Endpoint pela URL do Worker e deixe a API Key em branco.
+      </p>
+    </section>
   </div>
-</header>
 
-<main>
-  <!-- SERVIDORES -->
-  <section class="panel">
-    <div class="panel-header">
-      <h2>🌐 Servidores SA-MP / open.mp (Tempo Real)</h2>
-      <div style="display:flex; gap:8px;">
-        <button class="btn" onclick="fetchRealServers()">🔄 Atualizar</button>
-      </div>
-    </div>
+  <script>
+    // Troca de abas
+    const tabBtns = document.querySelectorAll(".tab-btn");
+    const panels = {
+      servers: document.getElementById("tab-servers"),
+      ia: document.getElementById("tab-ia")
+    };
 
-    <div class="controls">
-      <input type="text" id="searchInput" placeholder="Buscar por nome, modo (RP, DM, Drift) ou IP..." oninput="renderServers()" />
-      <select id="langFilter" onchange="renderServers()">
-        <option value="ALL">Todos os idiomas</option>
-        <option value="PT">Português / BR</option>
-        <option value="EN">Inglês</option>
-        <option value="RU">Russo</option>
-        <option value="ES">Espanhol</option>
-      </select>
-      <select id="sortFilter" onchange="renderServers()">
-        <option value="players_desc">Mais players</option>
-        <option value="players_asc">Menos players</option>
-        <option value="name">Nome (A-Z)</option>
-      </select>
-    </div>
-
-    <div class="status-note" id="sourceNote">Conectando à lista global real (api.open.mp/servers)...</div>
-    <div class="server-list" id="serverList"></div>
-  </section>
-
-  <!-- IA ASSISTENTE -->
-  <section class="panel">
-    <div class="panel-header">
-      <h2>🤖 IA Completa (SA-MP & Geral)</h2>
-      <button class="btn btn-primary" onclick="openAiModal()">⚙️ Configurar IA</button>
-    </div>
-
-    <div class="chat-box" id="chatBox">
-      <div class="msg ai">
-        Fala! Sou a sua IA do SA-MP Hub.
-        Já respondo dúvidas sobre <strong>Pawn, scripts, server.cfg, crashes, comandos, open.mp</strong> e muito mais.
-        Para eu responder <strong>absolutamente qualquer tipo de pergunta complexa</strong>, clique em <strong>Configurar IA</strong> e cole sua chave gratuita da API do Gemini.
-        <small>Modo atual: <span id="aiModeLabel">Base local inteligente</span></small>
-      </div>
-    </div>
-
-    <div class="quick-prompts">
-      <span class="chip" onclick="quickAsk('Como criar um comando /vida em Pawn com zcmd?')">/vida em Pawn</span>
-      <span class="chip" onclick="quickAsk('Como corrigir o erro MSVCP140.dll ou crash ao abrir o SA-MP?')">Corrigir crash</span>
-      <span class="chip" onclick="quickAsk('Qual a diferença entre SA-MP 0.3.7 e open.mp?')">SA-MP vs open.mp</span>
-      <span class="chip" onclick="quickAsk('Como configurar o server.cfg para otimizar o ping?')">Otimizar server.cfg</span>
-    </div>
-
-    <form class="chat-input" onsubmit="handleChat(event)">
-      <input type="text" id="chatInput" placeholder="Pergunte qualquer coisa..." autocomplete="off" />
-      <button type="submit" class="btn btn-primary">Enviar</button>
-    </form>
-  </section>
-</main>
-
-<!-- Modal API Key -->
-<div class="modal-backdrop" id="aiModal">
-  <div class="modal">
-    <h3>Configurar IA Ilimitada (Gemini API)</h3>
-    <p>
-      Cole sua chave da API do Gemini (fica salva <strong>apenas no seu navegador</strong> via localStorage).
-      Com ela, o chat responde qualquer pergunta de qualquer assunto com IA real.
-    </p>
-    <input type="password" id="apiKeyInput" placeholder="Cole sua chave AIza..." />
-    <div class="modal-actions">
-      <button class="btn" onclick="clearApiKey()">Remover chave</button>
-      <button class="btn" onclick="closeAiModal()">Cancelar</button>
-      <button class="btn btn-primary" onclick="saveApiKey()">Salvar</button>
-    </div>
-  </div>
-</div>
-
-<div class="toast" id="toast"></div>
-
-<script>
-  // ====== SERVIDORES REAIS (API open.mp) ======
-  let allServers = [];
-
-  async function fetchRealServers() {
-    const pill = document.getElementById('apiStatusPill');
-    const note = document.getElementById('sourceNote');
-    const list = document.getElementById('serverList');
-    pill.textContent = '📡 Atualizando...';
-    list.innerHTML = '<div style="text-align:center;color:var(--muted);padding:40px 0;">Buscando servidores reais em tempo real...</div>';
-
-    try {
-      const res = await fetch('https://api.open.mp/servers');
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      const data = await res.json();
-
-      // Normaliza dados da API real do open.mp
-      allServers = (Array.isArray(data) ? data : []).map(s => {
-        const core = s.core || s;
-        return {
-          ip: s.ip || core.ip || 'N/A',
-          name: core.hn || s.hn || 'Servidor SA-MP',
-          players: Number(core.pc ?? s.pc ?? 0),
-          maxPlayers: Number(core.pm ?? s.pm ?? 100),
-          mode: core.gm || s.gm || 'SA-MP',
-          lang: core.la || s.la || '-',
-          version: core.vn || s.vn || '0.3.7',
-          online: true
-        };
+    tabBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        tabBtns.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        Object.values(panels).forEach(p => p.classList.remove("active"));
+        panels[btn.dataset.tab].classList.add("active");
       });
-
-      pill.textContent = '🟢 API Real Online';
-      note.textContent = `Exibindo ${allServers.length.toLocaleString('pt-BR')} servidores reais carregados de api.open.mp/servers agora.`;
-      updateStats();
-      renderServers();
-    } catch (err) {
-      pill.textContent = '🟡 Sem conexão CORS';
-      note.textContent = 'Não foi possível conectar à API pública agora. Tente atualizar em alguns instantes.';
-      list.innerHTML = '<div style="text-align:center;color:var(--red);padding:30px;">Erro ao carregar lista real. Verifique sua conexão e clique em Atualizar.</div>';
-    }
-  }
-
-  function updateStats() {
-    const online = allServers.length;
-    const totalPlayers = allServers.reduce((acc, s) => acc + s.players, 0);
-    document.getElementById('statOnline').textContent = online.toLocaleString('pt-BR');
-    document.getElementById('statPlayers').textContent = totalPlayers.toLocaleString('pt-BR');
-  }
-
-  function renderServers() {
-    const q = document.getElementById('searchInput').value.toLowerCase().trim();
-    const lang = document.getElementById('langFilter').value;
-    const sort = document.getElementById('sortFilter').value;
-
-    let filtered = allServers.filter(s => {
-      const matchText = !q || s.name.toLowerCase().includes(q) || s.mode.toLowerCase().includes(q) || s.ip.toLowerCase().includes(q);
-      const l = s.lang.toLowerCase();
-      let matchLang = true;
-      if (lang === 'PT') matchLang = l.includes('pt') || l.includes('portug') || l.includes('br');
-      if (lang === 'EN') matchLang = l.includes('en') || l.includes('eng');
-      if (lang === 'RU') matchLang = l.includes('ru') || l.includes('rus');
-      if (lang === 'ES') matchLang = l.includes('es') || l.includes('span');
-      return matchText && matchLang;
     });
 
-    if (sort === 'players_desc') filtered.sort((a, b) => b.players - a.players);
-    if (sort === 'players_asc') filtered.sort((a, b) => a.players - b.players);
-    if (sort === 'name') filtered.sort((a, b) => a.name.localeCompare(b.name));
+    // -----------------------------
+    // SERVIDORES SA-MP / OPEN.MP
+    // -----------------------------
+    const serverListEl = document.getElementById("serverList");
+    const serverStatsEl = document.getElementById("serverStats");
+    const searchInput = document.getElementById("searchServer");
+    const btnReload = document.getElementById("btnReloadServers");
+    let allServers = [];
 
-    const container = document.getElementById('serverList');
-    const slice = filtered.slice(0, 60); // Mostra top 60 para manter fluido no GitHub Pages
-
-    if (!slice.length) {
-      container.innerHTML = '<div style="text-align:center;color:var(--muted);padding:30px;">Nenhum servidor encontrado para esse filtro.</div>';
-      return;
-    }
-
-    container.innerHTML = slice.map(s => {
-      const pct = s.maxPlayers > 0 ? Math.min(100, Math.round((s.players / s.maxPlayers) * 100)) : 0;
-      return `
-        <div class="server-card">
-          <div class="server-top">
-            <div class="server-name">${escapeHtml(s.name)}</div>
-            <span class="badge on">ON</span>
-          </div>
-          <div class="server-meta">
-            <span>🎮 ${escapeHtml(s.mode)}</span>
-            <span>🌍 ${escapeHtml(s.lang)}</span>
-            <span>👥 <strong>${s.players}</strong> / ${s.maxPlayers}</span>
-            <span>🧩 v${escapeHtml(s.version)}</span>
-          </div>
-          <div class="progress-wrap"><div class="progress-bar" style="width:${pct}%"></div></div>
-          <div class="server-actions">
-            <code class="ip-code">${escapeHtml(s.ip)}</code>
-            <button class="btn" onclick="copyIP('${escapeHtml(s.ip)}')">Copiar IP</button>
-          </div>
-        </div>
-      `;
-    }).join('');
-  }
-
-  function escapeHtml(str) {
-    return String(str).replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
-  }
-
-  function copyIP(ip) {
-    navigator.clipboard.writeText(ip).then(() => showToast('IP copiado: ' + ip));
-  }
-
-  function showToast(msg) {
-    const t = document.getElementById('toast');
-    t.textContent = msg;
-    t.style.display = 'block';
-    setTimeout(() => t.style.display = 'none', 2200);
-  }
-
-  // ====== IA COMPLETA (GEMINI API + BASE LOCAL) ======
-  function getApiKey() { return localStorage.getItem('samp_gemini_key') || ''; }
-
-  function updateAiLabel() {
-    document.getElementById('aiModeLabel').textContent = getApiKey()
-      ? 'Gemini IA Online (responde tudo)'
-      : 'Base local inteligente';
-  }
-
-  function openAiModal() {
-    document.getElementById('apiKeyInput').value = getApiKey();
-    document.getElementById('aiModal').classList.add('open');
-  }
-  function closeAiModal() { document.getElementById('aiModal').classList.remove('open'); }
-  function saveApiKey() {
-    const val = document.getElementById('apiKeyInput').value.trim();
-    if (val) localStorage.setItem('samp_gemini_key', val);
-    else localStorage.removeItem('samp_gemini_key');
-    updateAiLabel();
-    closeAiModal();
-    showToast('Configuração de IA salva!');
-  }
-  function clearApiKey() {
-    localStorage.removeItem('samp_gemini_key');
-    document.getElementById('apiKeyInput').value = '';
-    updateAiLabel();
-    showToast('Chave removida.');
-  }
-
-  function appendMsg(text, role) {
-    const box = document.getElementById('chatBox');
-    const div = document.createElement('div');
-    div.className = 'msg ' + role;
-    div.textContent = text;
-    box.appendChild(div);
-    box.scrollTop = box.scrollHeight;
-    return div;
-  }
-
-  function quickAsk(text) {
-    document.getElementById('chatInput').value = text;
-    handleChat(new Event('submit'));
-  }
-
-  function localFallbackAnswer(q) {
-    const t = q.toLowerCase();
-    if (t.includes('vida') || t.includes('pawn') || t.includes('zcmd')) {
-      return `Exemplo de comando /vida em Pawn (zcmd):\n\nCMD:vida(playerid, params[])\n{\n    SetPlayerHealth(playerid, 100.0);\n    SendClientMessage(playerid, -1, "Sua vida foi restaurada!");\n    return 1;\n}`;
-    }
-    if (t.includes('crash') || t.includes('dll') || t.includes('msvcp')) {
-      return `Para resolver crashes/erros de DLL no SA-MP:\n1. Instale o Visual C++ Redistributable (x86 e x64).\n2. Verifique se o gta_sa.exe está na versão 1.0 US.\n3. Delete gta_sa.set em Documentos/GTA San Andreas User Files.\n4. Remova mods CLEO incompatíveis.`;
-    }
-    if (t.includes('open.mp') || t.includes('0.3.7')) {
-      return `O open.mp é a evolução moderna do SA-MP: mantém compatibilidade com servidores e scripts 0.3.7, corrige bugs antigos, melhora desempenho/segurança e tem suporte ativo.`;
-    }
-    if (t.includes('server.cfg') || t.includes('ping')) {
-      return `Dicas para o server.cfg:\n• Ajuste stream_distance (ex: 300.0) e stream_rate (1000).\n• Defina maxplayers de acordo com sua host.\n• Mantenha plugins atualizados (streamer, sscanf2, mysql).`;
-    }
-    return `Pergunta recebida! No modo offline eu respondo dúvidas rápidas sobre SA-MP (Pawn, crashes, server.cfg, open.mp).\n\nPara eu responder QUALQUER pergunta complexa de qualquer assunto em tempo real, clique em "⚙️ Configurar IA" no topo e adicione sua chave gratuita da API do Gemini.`;
-  }
-
-  async function handleChat(e) {
-    e.preventDefault();
-    const input = document.getElementById('chatInput');
-    const question = input.value.trim();
-    if (!question) return;
-    input.value = '';
-
-    appendMsg(question, 'user');
-    const loadingMsg = appendMsg('Pensando...', 'ai');
-
-    const key = getApiKey();
-    if (!key) {
-      setTimeout(() => { loadingMsg.textContent = localFallbackAnswer(question); }, 300);
-      return;
-    }
-
-    try {
-      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(key)}`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ parts: [{ text: `Você é uma IA especialista em SA-MP, open.mp, Pawn e também capaz de responder qualquer tipo de pergunta complexa de forma clara em português.\n\nPergunta: ${question}` }] }]
-        })
+    function renderServers() {
+      const filtro = searchInput.value.trim().toLowerCase();
+      const filtrados = allServers.filter(s => {
+        const nome = (s.hn || "").toLowerCase();
+        const ip = (s.ip || "").toLowerCase();
+        const gm = (s.gm || "").toLowerCase();
+        return nome.includes(filtro) || ip.includes(filtro) || gm.includes(filtro);
       });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data?.error?.message || 'Erro na API');
-      const answer = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'Não consegui gerar uma resposta.';
-      loadingMsg.textContent = answer;
-    } catch (err) {
-      loadingMsg.textContent = `Erro ao consultar a IA (${err.message}). Verifique sua chave em "Configurar IA".`;
-    }
-  }
 
-  // Inicialização
-  updateAiLabel();
-  fetchRealServers();
-</script>
+      const totalPlayers = filtrados.reduce((acc, s) => acc + (Number(s.pc) || 0), 0);
+      serverStatsEl.textContent = `${filtrados.length} servidores encontrados • ${totalPlayers} jogadores online`;
+
+      serverListEl.innerHTML = "";
+      if (filtrados.length === 0) {
+        serverListEl.innerHTML = `<div class="msg sys">Nenhum servidor encontrado para esse filtro.</div>`;
+        return;
+      }
+
+      // Mostra até 80 resultados por vez para manter o celular rápido
+      filtrados.slice(0, 80).forEach(s => {
+        const card = document.createElement("div");
+        card.className = "server-card";
+        card.innerHTML = `
+          <div class="server-top">
+            <span class="server-name">${escapeHtml(s.hn || "Servidor sem nome")}</span>
+            <span class="badge">${s.pc ?? 0}/${s.pm ?? 0}</span>
+          </div>
+          <div class="server-meta">IP: ${escapeHtml(s.ip || "N/A")} | Modo: ${escapeHtml(s.gm || "N/A")} | Idioma: ${escapeHtml(s.la || "N/A")}</div>
+        `;
+        serverListEl.appendChild(card);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;");
+    }
+
+    async function loadServers() {
+      serverStatsEl.textContent = "Buscando servidores online...";
+      serverListEl.innerHTML = "";
+
+      try {
+        const res = await fetch("https://api.open.mp/servers");
+        if (!res.ok) throw new Error("Status " + res.status);
+        const data = await res.json();
+
+        // Ordena pelos servidores com mais jogadores online
+        allServers = Array.isArray(data)
+          ? data.sort((a, b) => (Number(b.pc) || 0) - (Number(a.pc) || 0))
+          : [];
+
+        renderServers();
+      } catch (erro) {
+        serverStatsEl.textContent = "Não foi possível carregar a lista ao vivo.";
+        serverListEl.innerHTML = `<div class="msg sys">Erro ao consultar api.open.mp (${escapeHtml(erro.message)}). Isso pode ocorrer por bloqueio de CORS no navegador ou instabilidade da API externa.</div>`;
+      }
+    }
+
+    searchInput.addEventListener("input", renderServers);
+    btnReload.addEventListener("click", loadServers);
+    loadServers();
+
+    // -----------------------------
+    // CHAT IA (SHARELLM / WORKER)
+    // -----------------------------
+    const chatBox = document.getElementById("chatBox");
+    const btnEnviar = document.getElementById("btnEnviar");
+    const inputPergunta = document.getElementById("pergunta");
+
+    const historico = [
+      {
+        role: "system",
+        content: "Você é uma IA especialista em SA-MP (San Andreas Multiplayer) e open.mp. Responda em português de forma clara, direta e prática sobre servidores, comandos, scripts em Pawno, erros do cliente e configurações."
+      }
+    ];
+
+    function addMsg(texto, tipo) {
+      const div = document.createElement("div");
+      div.className = `msg ${tipo}`;
+      div.textContent = texto;
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    btnEnviar.addEventListener("click", async () => {
+      const apiKey = document.getElementById("apiKey").value.trim();
+      const endpoint = document.getElementById("endpoint").value.trim();
+      const modelo = document.getElementById("modelo").value.trim();
+      const pergunta = inputPergunta.value.trim();
+
+      if (!endpoint || !modelo || !pergunta) {
+        alert("Preencha o Endpoint, o modelo e a sua pergunta.");
+        return;
+      }
+
+      addMsg(pergunta, "user");
+      historico.push({ role: "user", content: pergunta });
+      inputPergunta.value = "";
+      btnEnviar.disabled = true;
+      btnEnviar.textContent = "Pensando...";
+
+      const headers = { "Content-Type": "application/json" };
+      if (apiKey) {
+        headers["Authorization"] = `Bearer ${apiKey}`;
+      }
+
+      try {
+        const res = await fetch(endpoint, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({
+            model: modelo,
+            messages: historico
+          })
+        });
+
+        const dados = await res.json();
+
+        if (!res.ok) {
+          addMsg("Erro da API: " + JSON.stringify(dados, null, 2), "ia");
+          return;
+        }
+
+        const respostaIA = dados.choices[0].message.content;
+        historico.push({ role: "assistant", content: respostaIA });
+        addMsg(respostaIA, "ia");
+      } catch (erro) {
+        addMsg("Erro de conexão ou CORS: " + erro.message, "ia");
+      } finally {
+        btnEnviar.disabled = false;
+        btnEnviar.textContent = "Enviar para a IA";
+      }
+    });
+  </script>
 </body>
 </html>
